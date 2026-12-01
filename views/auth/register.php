@@ -1,6 +1,8 @@
 <?php
 $pageTitle = 'Inscription Multi-Profils — AgriPulse';
-require __DIR__ . '/../layouts/header.php';
+require __DIR__ . '/../includes/head.php';
+require __DIR__ . '/../includes/spinner.php';
+require __DIR__ . '/../includes/navbar.php';
 
 $selectedProfile = $_POST['profile_type'] ?? 'client_b2c';
 $gouvernorats = [
@@ -9,6 +11,7 @@ $gouvernorats = [
     'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan'
 ];
 ?>
+<main class="flex-grow-1 py-4">
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-lg-9">
@@ -201,4 +204,8 @@ $gouvernorats = [
         </div>
     </div>
 </div>
-<?php require __DIR__ . '/../layouts/footer.php'; ?>
+</main>
+<?php
+require __DIR__ . '/../includes/footer.php';
+require __DIR__ . '/../includes/scripts.php';
+?>

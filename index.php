@@ -38,7 +38,7 @@ $errors = [];
 
 switch ($action) {
     case 'home':
-        require __DIR__ . '/views/home.php';
+        require __DIR__ . '/views/front/home.php';
         break;
 
     case 'register':
@@ -70,7 +70,7 @@ switch ($action) {
             if (empty($errors)) {
                 $_SESSION['flash_success'] = 'Connexion réussie. Bienvenue sur AgriPulse !';
                 if (($_SESSION['role'] ?? '') === 'admin') {
-                    header('Location: index.php?action=admin_users');
+                    header('Location: index.php?action=admin_dashboard');
                 } else {
                     header('Location: index.php?action=home');
                 }
@@ -84,6 +84,22 @@ switch ($action) {
         $authController->logout();
         header('Location: index.php?action=login');
         exit;
+
+    case 'admin_dashboard':
+        AuthController::requireRole('admin');
+        $pendingUsers = $userController->getPendingUsers();
+        $stats = [
+            'total'        => $userController->countAllUsers(),
+            'pending'      => $userController->countByStatut('en_attente'),
+            'agriculteurs' => $userController->countByRole('agriculteur'),
+            'b2b'          => $userController->countByRole('client_b2b'),
+            'b2c'          => $userController->countByRole('client_b2c'),
+        ];
+        $pageTitle = 'Tableau de bord';
+        $currentPage = 'dashboard';
+        $contentView = __DIR__ . '/views/back/dashboard.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
 
     case 'admin_users':
         AuthController::requireRole('admin');
@@ -101,7 +117,10 @@ switch ($action) {
             'b2b'          => $userController->countByRole('client_b2b'),
             'b2c'          => $userController->countByRole('client_b2c'),
         ];
-        require __DIR__ . '/views/admin/users.php';
+        $pageTitle = 'Gestion des Utilisateurs';
+        $currentPage = 'users';
+        $contentView = __DIR__ . '/views/back/users.php';
+        require __DIR__ . '/views/layout_admin.php';
         break;
 
     case 'admin_create_user':
@@ -124,7 +143,10 @@ switch ($action) {
             'b2b'          => $userController->countByRole('client_b2b'),
             'b2c'          => $userController->countByRole('client_b2c'),
         ];
-        require __DIR__ . '/views/admin/users.php';
+        $pageTitle = 'Gestion des Utilisateurs';
+        $currentPage = 'users';
+        $contentView = __DIR__ . '/views/back/users.php';
+        require __DIR__ . '/views/layout_admin.php';
         break;
 
     case 'admin_update_user':
@@ -147,7 +169,10 @@ switch ($action) {
             'b2b'          => $userController->countByRole('client_b2b'),
             'b2c'          => $userController->countByRole('client_b2c'),
         ];
-        require __DIR__ . '/views/admin/users.php';
+        $pageTitle = 'Gestion des Utilisateurs';
+        $currentPage = 'users';
+        $contentView = __DIR__ . '/views/back/users.php';
+        require __DIR__ . '/views/layout_admin.php';
         break;
 
     case 'admin_verify_user':
@@ -178,4 +203,4 @@ switch ($action) {
         http_response_code(404);
         echo '<h1>404 — Page introuvable</h1><a href="index.php?action=home">Retour à l\'accueil</a>';
         break;
-}
+}

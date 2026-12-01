@@ -1,0 +1,31 @@
+/* AgriPulse — Back-Office (visuellement distinct du Front-Office) */
+:root {
+    --admin-sidebar: #0f172a;
+    --admin-sidebar-hover: #1e293b;
+    --admin-accent: #16a34a;
+    --admin-bg: #f1f5f9;
+    --agri-primary: #1b5e20;
+}
+body.admin-body { background-color: var(--admin-bg); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+.admin-sidebar { width: 250px; min-height: 100vh; background: var(--admin-sidebar); position: sticky; top: 0; align-self: flex-start; }
+.admin-sidebar .brand { color: #fff; text-decoration: none; flex-wrap: wrap; }
+.admin-sidebar .badge-admin { background: var(--admin-accent); font-size: .65rem; letter-spacing: .08em; }
+.admin-sidebar .nav-section { color: #64748b; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: 1rem 1.25rem .4rem; }
+.admin-sidebar .nav-link { color: #cbd5e1; padding: .6rem 1.25rem; border-left: 3px solid transparent; }
+.admin-sidebar .nav-link:hover { background: var(--admin-sidebar-hover); color: #fff; }
+.admin-sidebar .nav-link.active { background: var(--admin-sidebar-hover); color: #fff; border-left-color: var(--admin-accent); font-weight: 600; }
+.admin-sidebar .nav-link.disabled { color: #475569; }
+
+.admin-topbar { background: #fff; border-bottom: 1px solid #e2e8f0; }
+.admin-footer { border-top: 1px solid #e2e8f0; }
+
+/* Composants partagés avec les vues Back-Office */
+.btn-agri { background-color: var(--agri-primary); border-color: var(--agri-primary); color: #fff; }
+.btn-agri:hover { background-color: #144718; border-color: #144718; color: #fff; }
+.card-agri { border: none; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
+
+@media (max-width: 991.98px) {
+    .admin-sidebar { width: 72px; }
+    .admin-sidebar .label, .admin-sidebar .nav-section, .admin-sidebar .badge-admin { display: none; }
+}

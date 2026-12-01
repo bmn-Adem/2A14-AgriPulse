@@ -1,0 +1,18 @@
+/* AgriPulse — Front-Office */
+:root {
+    --agri-primary: #1b5e20;
+    --agri-secondary: #2e7d32;
+    --agri-accent: #f9a825;
+    --agri-bg: #f4f7f5;
+}
+body { background-color: var(--agri-bg); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.navbar-agri { background: linear-gradient(135deg, var(--agri-primary), var(--agri-secondary)); }
+.btn-agri { background-color: var(--agri-primary); border-color: var(--agri-primary); color: #fff; }
+.btn-agri:hover { background-color: #144718; border-color: #144718; color: #fff; }
+.card-agri { border: none; border-radius: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06); }
+.profile-option-card { cursor: pointer; transition: all 0.2s ease; border: 2px solid #dee2e6; border-radius: 12px; }
+.profile-option-card:has(input:checked) { border-color: var(--agri-primary); background-color: #e8f5e9; }
+
+/* Spinner de chargement */
+#spinner { position: fixed; inset: 0; z-index: 9999; background: rgba(255,255,255,.9); transition: opacity .3s ease, visibility .3s ease; }
+#spinner.hide { opacity: 0; visibility: hidden; }
