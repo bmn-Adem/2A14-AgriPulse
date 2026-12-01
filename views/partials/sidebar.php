@@ -1,7 +1,7 @@
 <?php
 $currentPage = $currentPage ?? '';
 $modules = [
-    ['icon' => 'bi-basket',          'label' => 'Récoltes & Rendements'],
+    ['icon' => 'bi-basket',          'label' => 'Récoltes & Rendements', 'action' => 'admin_recoltes', 'page' => 'recoltes'],
     ['icon' => 'bi-tree',            'label' => 'Cultures & Plantations'],
     ['icon' => 'bi-tools',           'label' => 'Équipements Agricoles'],
     ['icon' => 'bi-easel',           'label' => 'Ateliers Écologiques'],
@@ -28,9 +28,15 @@ $modules = [
     <div class="nav-section">Modules</div>
     <nav class="nav flex-column">
         <?php foreach ($modules as $m): ?>
-            <span class="nav-link disabled" title="Module en cours de développement">
-                <i class="bi <?= $m['icon'] ?> me-2"></i><span class="label"><?= htmlspecialchars($m['label'], ENT_QUOTES, 'UTF-8') ?></span>
-            </span>
+            <?php if (!empty($m['action'])): ?>
+                <a class="nav-link <?= $currentPage === $m['page'] ? 'active' : '' ?>" href="index.php?action=<?= $m['action'] ?>">
+                    <i class="bi <?= $m['icon'] ?> me-2"></i><span class="label"><?= htmlspecialchars($m['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                </a>
+            <?php else: ?>
+                <span class="nav-link disabled" title="Module en cours de développement">
+                    <i class="bi <?= $m['icon'] ?> me-2"></i><span class="label"><?= htmlspecialchars($m['label'], ENT_QUOTES, 'UTF-8') ?></span>
+                </span>
+            <?php endif; ?>
         <?php endforeach; ?>
     </nav>
 

@@ -151,6 +151,26 @@ h1, h2, h3, h4, h5, .font-display { font-family: 'Exo 2', 'Inter', sans-serif; l
 .profile-option-card:hover { border-color: #86efac; }
 .profile-option-card:has(input:checked) { border-color: var(--ap-eco); background-color: #f0fdf4; box-shadow: 0 8px 20px -12px rgba(22, 163, 74, .8); }
 
+/* ---------- Pages modules (bandeau + cartes) ---------- */
+.page-banner {
+    position: relative; color: #fff; padding: 8.5rem 0 4rem; background-size: cover; background-position: center;
+}
+.page-banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(6, 78, 59, .95), rgba(6, 78, 59, .55)); }
+.page-banner .container { position: relative; }
+.saison-card {
+    display: block; background: #fff; border-radius: var(--ap-radius); padding: 1.3rem; color: var(--ap-nuit); text-decoration: none;
+    box-shadow: var(--ap-shadow); border: 2px solid transparent; transition: transform .2s ease, border-color .2s ease; height: 100%;
+}
+.saison-card:hover, .saison-card.active { transform: translateY(-4px); border-color: var(--ap-eco); color: var(--ap-nuit); }
+.mini-stat { background: #f0fdf4; border-radius: 14px; padding: .9rem 1rem; }
+.mini-stat span { display: block; font-size: .78rem; color: #64748b; }
+.mini-stat strong { font-family: 'Exo 2', sans-serif; font-size: 1.4rem; color: var(--ap-foret); }
+.recolte-card { background: #fff; border-radius: var(--ap-radius); padding: 1.3rem; box-shadow: var(--ap-shadow); height: 100%; border-left: 4px solid var(--ap-eco); }
+.cta-agri {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+    background: linear-gradient(110deg, var(--ap-foret), #0b6b50); color: #fff; border-radius: var(--ap-radius); padding: 1.8rem 2rem;
+}
+
 /* ---------- Footer ---------- */
 .footer-agri { background: var(--ap-nuit); color: #94a3b8; }
 .footer-agri .footer-logo { width: 190px; }
@@ -173,3 +193,9 @@ h1, h2, h3, h4, h5, .font-display { font-family: 'Exo 2', 'Inter', sans-serif; l
     .module-card.tall { min-height: 320px; }
     .hero { min-height: auto; }
 }
+
+/* Composants Bootstrap alignés sur la charte (couleurs compilées en dur dans Bootstrap) */
+.nav-pills { --bs-nav-pills-link-active-bg: #064E3B; --bs-nav-link-color: #16A34A; --bs-nav-link-hover-color: #064E3B; }
+.btn-outline-primary { --bs-btn-color: #064E3B; --bs-btn-border-color: #064E3B; --bs-btn-hover-bg: #064E3B; --bs-btn-hover-border-color: #064E3B; --bs-btn-active-bg: #064E3B; --bs-btn-active-border-color: #064E3B; }
+.btn-outline-success { --bs-btn-color: #16A34A; --bs-btn-border-color: #16A34A; --bs-btn-hover-bg: #16A34A; --bs-btn-hover-border-color: #16A34A; --bs-btn-active-bg: #16A34A; }
+.form-select:focus, .form-control:focus { border-color: #16A34A; box-shadow: 0 0 0 .2rem rgba(22, 163, 74, .2); }

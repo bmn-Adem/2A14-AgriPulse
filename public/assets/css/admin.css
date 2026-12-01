@@ -57,3 +57,9 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Exo 2', 'Inter', sans-serif; }
     .admin-sidebar { width: 76px; }
     .admin-sidebar .label, .admin-sidebar .nav-section, .admin-sidebar .badge-admin { display: none; }
 }
+
+/* Composants Bootstrap alignés sur la charte (couleurs compilées en dur dans Bootstrap) */
+.nav-pills { --bs-nav-pills-link-active-bg: #064E3B; --bs-nav-link-color: #16A34A; --bs-nav-link-hover-color: #064E3B; }
+.btn-outline-primary { --bs-btn-color: #064E3B; --bs-btn-border-color: #064E3B; --bs-btn-hover-bg: #064E3B; --bs-btn-hover-border-color: #064E3B; --bs-btn-active-bg: #064E3B; --bs-btn-active-border-color: #064E3B; }
+.btn-outline-success { --bs-btn-color: #16A34A; --bs-btn-border-color: #16A34A; --bs-btn-hover-bg: #16A34A; --bs-btn-hover-border-color: #16A34A; --bs-btn-active-bg: #16A34A; }
+.form-select:focus, .form-control:focus { border-color: #16A34A; box-shadow: 0 0 0 .2rem rgba(22, 163, 74, .2); }

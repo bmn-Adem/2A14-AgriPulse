@@ -100,14 +100,14 @@ $modules = [
 
             <div class="row g-4">
                 <div class="col-lg-5 reveal">
-                    <div class="module-card tall">
+                    <a href="index.php?action=recoltes" class="module-card tall">
                         <img src="public/assets/images/<?= $modules[0]['img'] ?>" alt="<?= htmlspecialchars($modules[0]['titre'], ENT_QUOTES, 'UTF-8') ?>">
                         <div class="module-body">
                             <div class="module-num">PÔLE <?= $modules[0]['num'] ?></div>
                             <h3><?= htmlspecialchars($modules[0]['titre'], ENT_QUOTES, 'UTF-8') ?></h3>
                             <p><?= htmlspecialchars($modules[0]['texte'], ENT_QUOTES, 'UTF-8') ?></p>
                         </div>
-                    </div>
+                    </a>
                 </div>
                 <div class="col-lg-7">
                     <div class="row g-4">
