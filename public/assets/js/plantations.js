@@ -1,35 +1,108 @@
-.pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; }
-.pipeline-step {
-    background: #fff; border-radius: 14px; padding: .8rem 1rem; text-decoration: none; color: #0F172A;
-    box-shadow: 0 8px 24px -18px rgba(6, 78, 59, .6); border: 2px solid transparent; display: grid;
-    grid-template-columns: auto 1fr auto; align-items: center; column-gap: .5rem;
-}
-.pipeline-step:hover, .pipeline-step.active { border-color: #16A34A; color: #0F172A; }
-.pipeline-step strong { font-family: 'Exo 2', sans-serif; font-size: 1.4rem; }
-.pipeline-step small { grid-column: 2 / 4; color: #64748b; }
-.pipeline-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.pipeline-label { font-size: .85rem; font-weight: 600; }
+(function () {
+    'use strict';
 
-.chip { border: 1px solid #cbd5e1; border-radius: 999px; padding: .3rem .9rem; font-size: .85rem; text-decoration: none; color: #334155; background: #fff; }
-.chip:hover { border-color: #16A34A; color: #064E3B; }
-.chip.active { background: #064E3B; border-color: #064E3B; color: #fff; }
+    const MOIS = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-.variete-card { background: #fff; border-radius: 16px; padding: 1.2rem; box-shadow: 0 12px 30px -20px rgba(6, 78, 59, .5); border: 2px solid transparent; }
-.variete-card.ouverte { border-color: #bbf7d0; }
-.variete-icone { width: 46px; height: 46px; border-radius: 14px; background: #ecfdf5; color: #064E3B; display: grid; place-items: center; font-size: 1.3rem; }
+    function dansFenetre(m, debut, fin) {
+        return debut <= fin ? (m >= debut && m <= fin) : (m >= debut || m <= fin);
+    }
 
-.calendrier { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
-.calendrier span { text-align: center; font-size: .7rem; font-weight: 600; padding: .25rem 0; border-radius: 6px; background: #f1f5f9; color: #94a3b8; }
-.calendrier span.on { background: #16A34A; color: #fff; }
-.calendrier span.now { outline: 2px solid #CA8A04; outline-offset: 1px; }
-.calendrier-apercu:empty { display: none; }
+    function messagePour(champ) {
+        const v = champ.validity;
+        if (v.valueMissing) { return 'Ce champ est obligatoire.'; }
+        if (v.patternMismatch) { return champ.dataset.msgPattern || 'Format invalide.'; }
+        if (v.tooShort) { return `Au moins ${champ.minLength} caractères.`; }
+        if (v.rangeUnderflow) { return `La valeur minimale est ${champ.min}.`; }
+        if (v.rangeOverflow) { return champ.type === 'date' ? 'Date trop éloignée dans le futur (max 60 jours).' : `La valeur maximale est ${champ.max}.`; }
+        if (v.stepMismatch) { return 'Valeur non autorisée (vérifiez les décimales).'; }
+        if (v.customError) { return champ.validationMessage; }
+        return champ.validationMessage;
+    }
 
-.culture-card { background: #fff; border-radius: 16px; padding: 1.2rem; box-shadow: 0 12px 30px -20px rgba(6, 78, 59, .5); border-top: 4px solid #94a3b8; height: 100%; }
-.culture-card.statut-en_croissance { border-top-color: #16A34A; }
-.culture-card.statut-prete { border-top-color: #CA8A04; }
-.culture-card.statut-recoltee { border-top-color: #064E3B; }
-.culture-card.statut-echec { border-top-color: #dc3545; }
-.cycle-bar { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
-.cycle-bar span { display: block; height: 100%; background: linear-gradient(90deg, #86efac, #16A34A); border-radius: 999px; }
+    function afficher(champ) {
+        const conteneur = champ.closest('[class*="col-"]') || champ.parentElement;
+        const zone = conteneur.querySelector('.invalid-feedback');
+        const valide = champ.checkValidity();
+        champ.classList.toggle('is-invalid', !valide);
+        champ.classList.toggle('is-valid', valide && champ.value !== '');
+        if (zone) {
+            zone.textContent = valide ? '' : messagePour(champ);
+            zone.classList.toggle('d-block', !valide);
+        }
+        return valide;
+    }
 
-@media (max-width: 991.98px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+    function regleSemis(form) {
+        const variete = form.querySelector('#variete_id');
+        const date = form.querySelector('#date_semis');
+        const apercu = form.querySelector('#apercu-recolte');
+        const aide = form.querySelector('#aide-variete');
+        if (!variete || !date) { return; }
+
+        const opt = variete.options[variete.selectedIndex];
+        date.setCustomValidity('');
+
+        if (opt && opt.value) {
+            aide.innerHTML = `Semis autorisé : <strong>${opt.dataset.periode}</strong> · cycle de ${opt.dataset.cycle} jours.`;
+        } else {
+            aide.textContent = 'Le calendrier de semis de la variété s\'affichera ici.';
+        }
+
+        if (opt && opt.value && date.value) {
+            const mois = parseInt(date.value.slice(5, 7), 10);
+            const debut = parseInt(opt.dataset.moisDebut, 10);
+            const fin = parseInt(opt.dataset.moisFin, 10);
+            if (!dansFenetre(mois, debut, fin)) {
+                date.setCustomValidity(`Hors calendrier : cette variété se sème de ${MOIS[debut]} à ${MOIS[fin]} (vous avez choisi ${MOIS[mois]}).`);
+            }
+            const recolte = new Date(date.value + 'T00:00:00');
+            recolte.setDate(recolte.getDate() + parseInt(opt.dataset.cycle, 10));
+            apercu.textContent = recolte.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+        } else if (apercu) {
+            apercu.textContent = '—';
+        }
+    }
+
+    function apercuCalendrier(form) {
+        const zone = form.querySelector('#calendrier-apercu');
+        const debut = parseInt((form.querySelector('#mois_semis_debut') || {}).value, 10);
+        const fin = parseInt((form.querySelector('#mois_semis_fin') || {}).value, 10);
+        if (!zone) { return; }
+        if (!debut || !fin) { zone.innerHTML = ''; return; }
+        let html = '<div class="small fw-semibold mb-1">Aperçu de la fenêtre de semis</div><div class="calendrier">';
+        for (let m = 1; m <= 12; m++) {
+            html += `<span class="${dansFenetre(m, debut, fin) ? 'on' : ''}">${MOIS[m].charAt(0).toUpperCase()}</span>`;
+        }
+        zone.innerHTML = html + '</div>';
+    }
+
+    document.querySelectorAll('form.js-form-plantation').forEach((form) => {
+        const champs = form.querySelectorAll('input:not([type=hidden]), select, textarea');
+
+        const maj = (champ) => {
+            regleSemis(form);
+            apercuCalendrier(form);
+            if (champ) { afficher(champ); }
+            const date = form.querySelector('#date_semis');
+            if (date && date.value && champ && champ.id === 'variete_id') { afficher(date); }
+        };
+
+        champs.forEach((champ) => {
+            champ.addEventListener('input', () => maj(champ));
+            champ.addEventListener('change', () => maj(champ));
+        });
+
+        form.addEventListener('submit', (event) => {
+            regleSemis(form);
+            let ok = true;
+            champs.forEach((champ) => { if (!afficher(champ)) { ok = false; } });
+            if (!ok) {
+                event.preventDefault();
+                const premier = form.querySelector('.is-invalid');
+                if (premier) { premier.focus(); premier.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+            }
+        });
+
+        maj(null);
+    });
+})();
