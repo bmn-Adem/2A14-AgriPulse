@@ -1,0 +1,13 @@
+materiel-card {
+    background: #fff; border-radius: 16px; padding: 1.3rem; height: 100%; display: flex; flex-direction: column;
+    box-shadow: 0 12px 30px -20px rgba(6, 78, 59, .5); transition: transform .2s ease;
+}
+.materiel-card:hover { transform: translateY(-4px); }
+.materiel-card.indisponible { opacity: .65; }
+.materiel-icone {
+    width: 52px; height: 52px; border-radius: 14px; background: #ecfdf5; color: #064E3B;
+    display: grid; place-items: center; font-size: 1.5rem; margin-bottom: .8rem;
+}
+.materiel-card .prix { font-family: 'Exo 2', sans-serif; font-weight: 700; font-size: 1.3rem; color: #064E3B; }
+.materiel-card .prix span { font-size: .8rem; color: #64748b; font-weight: 500; }
+.total-box { background: #f0fdf4; border: 1px dashed #16A34A; border-radius: 12px; padding: .8rem 1rem; color: #064E3B; }
