@@ -1,0 +1,221 @@
+<?php
+declare(strict_types=1);
+
+class DiagnosticModel
+{
+    public const STATUTS = [
+        'en_attente' => 'En attente',
+        'valide'     => 'Validé',
+    ];
+
+    private ?int $id = null;
+    private int $userId = 0;
+    private string $parcelle = '';
+    private string $dateAnalyse = '';
+    private float $ph = 7.0;
+    private float $humidite = 0;
+    private int $azote = 0;
+    private int $phosphore = 0;
+    private int $potassium = 0;
+    private string $statut = 'en_attente';
+
+    private string $agriculteurNom = '';
+    private int $nbRecommandations = 0;
+    private array $recommandations = [];
+
+    public function __construct(array $donnees = [])
+    {
+        if (isset($donnees['id'])) {
+            $this->setId((int) $donnees['id']);
+        }
+        $this->setUserId((int) ($donnees['user_id'] ?? 0));
+        $this->setParcelle((string) ($donnees['parcelle'] ?? ''));
+        $this->setDateAnalyse((string) ($donnees['date_analyse'] ?? ''));
+        $this->setPh((float) ($donnees['ph'] ?? 7));
+        $this->setHumidite((float) ($donnees['humidite'] ?? 0));
+        $this->setAzote((int) ($donnees['azote'] ?? 0));
+        $this->setPhosphore((int) ($donnees['phosphore'] ?? 0));
+        $this->setPotassium((int) ($donnees['potassium'] ?? 0));
+        $this->setStatut((string) ($donnees['statut'] ?? 'en_attente'));
+        $this->setAgriculteurNom((string) ($donnees['agriculteur_nom'] ?? ''));
+        $this->setNbRecommandations((int) ($donnees['nb_recommandations'] ?? 0));
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function setId(?int $id): void
+    {
+        $this->id = $id;
+    }
+
+    public function getUserId(): int
+    {
+        return $this->userId;
+    }
+
+    public function setUserId(int $userId): void
+    {
+        $this->userId = $userId;
+    }
+
+    public function getParcelle(): string
+    {
+        return $this->parcelle;
+    }
+
+    public function setParcelle(string $parcelle): void
+    {
+        $this->parcelle = $parcelle;
+    }
+
+    public function getDateAnalyse(): string
+    {
+        return $this->dateAnalyse;
+    }
+
+    public function setDateAnalyse(string $dateAnalyse): void
+    {
+        $this->dateAnalyse = $dateAnalyse;
+    }
+
+    public function getPh(): float
+    {
+        return $this->ph;
+    }
+
+    public function setPh(float $ph): void
+    {
+        $this->ph = $ph;
+    }
+
+    public function getHumidite(): float
+    {
+        return $this->humidite;
+    }
+
+    public function setHumidite(float $humidite): void
+    {
+        $this->humidite = $humidite;
+    }
+
+    public function getAzote(): int
+    {
+        return $this->azote;
+    }
+
+    public function setAzote(int $azote): void
+    {
+        $this->azote = $azote;
+    }
+
+    public function getPhosphore(): int
+    {
+        return $this->phosphore;
+    }
+
+    public function setPhosphore(int $phosphore): void
+    {
+        $this->phosphore = $phosphore;
+    }
+
+    public function getPotassium(): int
+    {
+        return $this->potassium;
+    }
+
+    public function setPotassium(int $potassium): void
+    {
+        $this->potassium = $potassium;
+    }
+
+    public function getStatut(): string
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(string $statut): void
+    {
+        $this->statut = $statut;
+    }
+
+    public function getAgriculteurNom(): string
+    {
+        return $this->agriculteurNom;
+    }
+
+    public function setAgriculteurNom(string $agriculteurNom): void
+    {
+        $this->agriculteurNom = $agriculteurNom;
+    }
+
+    public function getNbRecommandations(): int
+    {
+        return $this->nbRecommandations;
+    }
+
+    public function setNbRecommandations(int $nbRecommandations): void
+    {
+        $this->nbRecommandations = $nbRecommandations;
+    }
+
+    public function getRecommandations(): array
+    {
+        return $this->recommandations;
+    }
+
+    public function setRecommandations(array $recommandations): void
+    {
+        $this->recommandations = $recommandations;
+        $this->nbRecommandations = count($recommandations);
+    }
+
+    public function estValide(): bool
+    {
+        return $this->statut === 'valide';
+    }
+
+    public function getStatutLibelle(): string
+    {
+        return self::STATUTS[$this->statut] ?? $this->statut;
+    }
+
+    public function getEtatPh(): string
+    {
+        if ($this->ph < 6.5) {
+            return 'Acide';
+        }
+        if ($this->ph > 7.5) {
+            return 'Basique';
+        }
+        return 'Neutre';
+    }
+
+    public function getEtatHumidite(): string
+    {
+        if ($this->humidite < 20) {
+            return 'Sec';
+        }
+        if ($this->humidite > 80) {
+            return 'Saturé';
+        }
+        return 'Correct';
+    }
+
+    public function getCarences(): array
+    {
+        $carences = [];
+        if ($this->azote < 20) {
+            $carences[] = 'azote';
+        }
+        if ($this->phosphore < 15) {
+            $carences[] = 'phosphore';
+        }
+        if ($this->potassium < 100) {
+            $carences[] = 'potassium';
+        }
+        return $carences;
+    }
+}
