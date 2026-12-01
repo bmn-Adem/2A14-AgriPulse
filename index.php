@@ -31,12 +31,14 @@ require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/RecolteController.php';     // Module 1 — Récoltes (Adem)
 require_once __DIR__ . '/controllers/PlantationController.php';
 require_once __DIR__ . '/controllers/MaterielController.php';
+require_once __DIR__ . '/controllers/DiagnosticController.php';
 
 $authController = new AuthController();
 $userController = new UserController();
 $recolteController = new RecolteController();
 $plantationController = new PlantationController();
 $materielController = new MaterielController();
+$diagnosticController = new DiagnosticController();
 $csrfToken = $authController->getCsrfToken();
 
 $action = $_GET['action'] ?? 'home';
@@ -558,11 +560,140 @@ switch ($action) {
         header('Location: index.php?action=admin_reservations');
         exit;
 
+    case 'diagnostics':
+        $estAgriculteur = (($_SESSION['role'] ?? '') === 'agriculteur');
+        $mesDiagnostics = $estAgriculteur ? $diagnosticController->listerDiagnostics(['user_id' => (int) $_SESSION['user_id']], true) : [];
+        require __DIR__ . '/views/front/diagnostics.php';
+        break;
+
+    case 'diagnostic_form':
+        AuthController::requireRole('agriculteur');
+        $userId = (int) $_SESSION['user_id'];
+        $diagnostic = isset($_GET['id']) ? $diagnosticController->trouverDiagnostic((int) $_GET['id']) : null;
+        if ($diagnostic !== null && ($diagnostic->getUserId() !== $userId || $diagnostic->estValide())) {
+            $_SESSION['flash_error'] = 'Ce diagnostic ne peut pas être modifié.';
+            header('Location: index.php?action=diagnostics');
+            exit;
+        }
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['_global' => 'Session expirée, veuillez réessayer.'];
+            } elseif ($diagnostic === null) {
+                $erreurs = $diagnosticController->creerDiagnostic($_POST, $userId);
+            } else {
+                $erreurs = $diagnosticController->modifierDiagnostic($diagnostic->getId(), $_POST, $userId);
+            }
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = 'Analyse enregistrée : vos recommandations ont été générées.';
+                header('Location: index.php?action=diagnostics#mes-diagnostics');
+                exit;
+            }
+        }
+        require __DIR__ . '/views/front/diagnostic_form.php';
+        break;
+
+    case 'diagnostic_supprimer':
+        AuthController::requireRole('agriculteur');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $diagnosticController->supprimerDiagnostic((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id']);
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Diagnostic supprimé.' : $erreurs['_global'];
+        }
+        header('Location: index.php?action=diagnostics#mes-diagnostics');
+        exit;
+
+    case 'admin_diagnostics':
+        AuthController::requireRole('admin');
+        $filtres = [
+            'statut'    => $_GET['statut'] ?? '',
+            'recherche' => trim($_GET['recherche'] ?? ''),
+        ];
+        $diagnostics = $diagnosticController->listerDiagnostics($filtres);
+        $compteurs = $diagnosticController->compterParStatut();
+        $pageTitle = 'Diagnostic des sols';
+        $currentPage = 'diagnostics';
+        $contentView = __DIR__ . '/views/back/diagnostics.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_diagnostic_form':
+        AuthController::requireRole('admin');
+        $diagnostic = isset($_GET['id']) ? $diagnosticController->trouverDiagnostic((int) $_GET['id']) : null;
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['_global' => 'Session expirée, veuillez réessayer.'];
+            } elseif ($diagnostic === null) {
+                $erreurs = $diagnosticController->creerDiagnostic($_POST, (int) ($_POST['user_id'] ?? 0));
+            } else {
+                $erreurs = $diagnosticController->modifierDiagnostic($diagnostic->getId(), $_POST);
+            }
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = $diagnostic === null ? 'Diagnostic ajouté avec ses recommandations automatiques.' : 'Diagnostic mis à jour.';
+                header('Location: index.php?action=admin_diagnostics');
+                exit;
+            }
+        }
+        $agriculteurs = $diagnosticController->listerAgriculteurs();
+        $pageTitle = $diagnostic === null ? 'Nouveau diagnostic' : 'Modifier le diagnostic';
+        $currentPage = 'diagnostics';
+        $contentView = __DIR__ . '/views/back/diagnostic_form.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_diagnostic_voir':
+        AuthController::requireRole('admin');
+        $diagnostic = $diagnosticController->trouverDiagnostic((int) ($_GET['id'] ?? 0));
+        if ($diagnostic === null) {
+            header('Location: index.php?action=admin_diagnostics');
+            exit;
+        }
+        $recommandationEditee = isset($_GET['reco']) ? $diagnosticController->trouverRecommandation((int) $_GET['reco']) : null;
+        if ($recommandationEditee !== null && $recommandationEditee->getDiagnosticId() !== $diagnostic->getId()) {
+            $recommandationEditee = null;
+        }
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['_global' => 'Session expirée, veuillez réessayer.'];
+            } elseif ($recommandationEditee === null) {
+                $erreurs = $diagnosticController->creerRecommandation($diagnostic->getId(), $_POST);
+            } else {
+                $erreurs = $diagnosticController->modifierRecommandation($recommandationEditee->getId(), $_POST);
+            }
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = $recommandationEditee === null ? 'Recommandation ajoutée.' : 'Recommandation modifiée.';
+                header('Location: index.php?action=admin_diagnostic_voir&id=' . $diagnostic->getId());
+                exit;
+            }
+        }
+        $pageTitle = 'Diagnostic — ' . $diagnostic->getParcelle();
+        $currentPage = 'diagnostics';
+        $contentView = __DIR__ . '/views/back/diagnostic_voir.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_diagnostic_supprimer':
+        AuthController::requireRole('admin');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $diagnosticController->supprimerDiagnostic((int) ($_POST['id'] ?? 0));
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Diagnostic supprimé avec ses recommandations.' : $erreurs['_global'];
+        }
+        header('Location: index.php?action=admin_diagnostics');
+        exit;
+
+    case 'admin_recommandation_supprimer':
+        AuthController::requireRole('admin');
+        $retour = 'index.php?action=admin_diagnostic_voir&id=' . (int) ($_POST['diagnostic_id'] ?? 0);
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $diagnosticController->supprimerRecommandation((int) ($_POST['id'] ?? 0));
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Recommandation supprimée.' : $erreurs['_global'];
+        }
+        header('Location: ' . $retour);
+        exit;
+
     default:
         http_response_code(404);
         echo '<h1>404 — Page introuvable</h1><a href="index.php?action=home">Retour à l\'accueil</a>';
         break;
 }
-
-
-
