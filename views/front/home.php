@@ -111,16 +111,17 @@ $modules = [
                 </div>
                 <div class="col-lg-7">
                     <div class="row g-4">
-                        <?php foreach (array_slice($modules, 1) as $m): ?>
+                        <?php $liens = ['02' => 'plantations']; ?>
+                        <?php foreach (array_slice($modules, 1) as $m): $lien = $liens[$m['num']] ?? null; ?>
                             <div class="col-md-6 reveal">
-                                <div class="module-card">
+                                <<?= $lien ? 'a href="index.php?action=' . $lien . '"' : 'div' ?> class="module-card">
                                     <img src="public/assets/images/<?= $m['img'] ?>" alt="<?= htmlspecialchars($m['titre'], ENT_QUOTES, 'UTF-8') ?>">
                                     <div class="module-body">
                                         <div class="module-num">PÔLE <?= $m['num'] ?></div>
                                         <h3><?= htmlspecialchars($m['titre'], ENT_QUOTES, 'UTF-8') ?></h3>
                                         <p><?= htmlspecialchars($m['texte'], ENT_QUOTES, 'UTF-8') ?></p>
                                     </div>
-                                </div>
+                                </<?= $lien ? 'a' : 'div' ?>>
                             </div>
                         <?php endforeach; ?>
                     </div>

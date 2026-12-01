@@ -2,7 +2,7 @@
 $currentPage = $currentPage ?? '';
 $modules = [
     ['icon' => 'bi-basket',          'label' => 'Récoltes & Rendements', 'action' => 'admin_recoltes', 'page' => 'recoltes'],
-    ['icon' => 'bi-tree',            'label' => 'Cultures & Plantations'],
+    ['icon' => 'bi-tree',            'label' => 'Cultures & Plantations', 'action' => 'admin_plantations', 'page' => 'plantations'],
     ['icon' => 'bi-tools',           'label' => 'Équipements Agricoles'],
     ['icon' => 'bi-easel',           'label' => 'Ateliers Écologiques'],
     ['icon' => 'bi-moisture',        'label' => 'Diagnostic des Sols'],
@@ -49,3 +49,4 @@ $modules = [
         </a>
     </nav>
 </aside>
+
