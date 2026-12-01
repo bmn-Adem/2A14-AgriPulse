@@ -37,7 +37,7 @@ Plateforme web collaborative développée en **PHP 8 (Architecture MVC)** et **M
    git clone https://github.com/bmn-Adem/2A14-AgriPulse.git
    cd 2A14-AgriPulse
    ```
-3. **Créer la base de données** : dans phpMyAdmin, importer `database/agripulse.sql`, puis les scripts des modules (`database/module_recoltes.sql`, `database/module_plantations.sql`, `database/module_materiels.sql`).
+3. **Créer la base de données** : dans phpMyAdmin, importer `database/agripulse.sql`, puis les scripts des modules (`database/module_recoltes.sql`, `database/module_plantations.sql`, `database/module_materiels.sql`, `database/module_diagnostics.sql`).
 4. **Lancer l'application** : démarrer Apache et MySQL dans XAMPP, puis ouvrir `http://localhost/2A14-AgriPulse/index.php`.
    * Administrateur : `admin@agripulse.tn` / `password`
    * Agriculteur : `agriculteur@agripulse.tn` / `password`
@@ -103,10 +103,29 @@ Règles métier :
 5. Un matériel avec des réservations actives ne peut pas être supprimé.
 6. Un agriculteur gère uniquement ses réservations, tant qu'elles sont en attente.
 
+## Module 5 — Diagnostic des sols (Amenallah Hadji)
+
+**Entités liées par jointure :** `Diagnostic` (1) ──< (N) `Recommandation` via la clé étrangère `recommandations.diagnostic_id` (chaque diagnostic est rattaché à un agriculteur `users.id`).
+
+**Installation :** après `database/agripulse.sql`, importer `database/module_diagnostics.sql` dans phpMyAdmin.
+
+| Couche | Fichiers |
+|---|---|
+| Modèles | `models/DiagnosticModel.php`, `models/RecommandationModel.php` |
+| Contrôleur | `controllers/DiagnosticController.php` |
+| Back-Office | `views/back/diagnostics.php` (liste + KPIs), `views/back/diagnostic_form.php`, `views/back/diagnostic_voir.php` (détail + CRUD des recommandations) |
+| Front-Office | `views/front/diagnostics.php` (« Mes diagnostics »), `views/front/diagnostic_form.php` |
+| Validation JS | `public/assets/js/diagnostics.js` (validation en temps réel champ par champ) |
+
+**Règles métiers :**
+1. Les mesures doivent être **plausibles** : pH entre 0 et 14, humidité entre 0 et 100 %, N/P/K entre 0 et 1000 mg/kg.
+2. La date d'analyse ne peut pas être **dans le futur** ni dater de **plus d'un an**.
+3. Une même parcelle ne peut pas être analysée **deux fois en moins de 30 jours**.
+4. Les **recommandations sont générées automatiquement** selon des seuils agronomiques (pH < 6 → chaulage, pH > 8 → soufre, humidité < 20 % → irrigation, carence N/P/K → fertilisation) et recalculées à chaque modification.
+5. Un diagnostic ne peut pas avoir **deux recommandations du même type**.
+6. Un diagnostic ne peut être **validé** que s'il a au moins une recommandation ; une fois validé, l'agriculteur ne peut plus le modifier ni le supprimer.
+
 ## Crédits visuels
 * **Logo & charte graphique** : identité AgriPulse définie dans la présentation du projet (Vert Forêt `#064E3B`, Vert Éco `#16A34A`, Ocre Terre `#CA8A04`, Bleu Nuit `#0F172A`).
 * **Photographies** : [Unsplash](https://unsplash.com) (licence Unsplash, usage libre), stockées localement dans `public/assets/images/`.
 * **Typographies** : Exo 2 & Inter (Google Fonts).
-
-
-

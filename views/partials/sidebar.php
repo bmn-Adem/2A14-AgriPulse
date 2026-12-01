@@ -5,7 +5,7 @@ $modules = [
     ['icon' => 'bi-tree',            'label' => 'Cultures & Plantations', 'action' => 'admin_plantations', 'page' => 'plantations'],
     ['icon' => 'bi-tools',           'label' => 'Équipements Agricoles', 'action' => 'admin_materiels', 'page' => 'materiels'],
     ['icon' => 'bi-easel',           'label' => 'Ateliers Écologiques'],
-    ['icon' => 'bi-moisture',        'label' => 'Diagnostic des Sols'],
+    ['icon' => 'bi-moisture',        'label' => 'Diagnostic des Sols', 'action' => 'admin_diagnostics', 'page' => 'diagnostics'],
 ];
 ?>
 <aside class="admin-sidebar d-flex flex-column flex-shrink-0">
@@ -49,6 +49,3 @@ $modules = [
         </a>
     </nav>
 </aside>
-
-
-
