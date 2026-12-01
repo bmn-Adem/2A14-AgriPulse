@@ -1,0 +1,20 @@
+.kpi-diag { display: flex; align-items: center; gap: 1rem; background: #fff; border-radius: 14px; padding: 1.1rem 1.3rem; box-shadow: 0 10px 30px -18px rgba(6, 78, 59, .45); border-left: 5px solid #064E3B; }
+.kpi-diag i { font-size: 1.8rem; color: #064E3B; }
+.kpi-diag.attente { border-left-color: #CA8A04; }
+.kpi-diag.attente i { color: #CA8A04; }
+.kpi-diag.valide { border-left-color: #16A34A; }
+.kpi-diag.valide i { color: #16A34A; }
+.kpi-valeur { font-family: 'Exo 2', sans-serif; font-size: 1.7rem; font-weight: 800; line-height: 1; }
+.kpi-label { font-size: .85rem; color: #64748b; }
+.mesure { margin-bottom: 1rem; }
+.ph-echelle { position: relative; height: 10px; border-radius: 10px; margin-top: .35rem; background: linear-gradient(90deg, #dc2626, #f59e0b, #16A34A 50%, #0ea5e9, #6d28d9); }
+.ph-curseur { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; border: 3px solid #0F172A; }
+.ph-legende { font-size: .7rem; color: #94a3b8; margin-top: .2rem; }
+.npk-lettre { width: 22px; height: 22px; border-radius: 6px; background: #ecfdf5; color: #064E3B; font-weight: 700; display: grid; place-items: center; font-size: .75rem; }
+.reco-item { border-left: 4px solid #94a3b8; background: #f8fafc; border-radius: 8px; padding: .6rem .8rem; margin-bottom: .6rem; }
+.reco-item.priorite-haute { border-left-color: #dc2626; }
+.reco-item.priorite-moyenne { border-left-color: #CA8A04; }
+.reco-item.priorite-basse { border-left-color: #16A34A; }
+.diag-card { background: #fff; border-radius: 18px; padding: 1.5rem; height: 100%; box-shadow: 0 14px 34px -22px rgba(6, 78, 59, .55); }
+.etape-diag { background: #fff; border-radius: 16px; padding: 1.4rem; height: 100%; box-shadow: 0 12px 30px -22px rgba(6, 78, 59, .5); }
+.etape-diag span { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #064E3B; color: #fff; font-weight: 700; margin-bottom: .7rem; }
