@@ -201,3 +201,368 @@ switch ($action) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int) ($_POST['id'] ?? 0);
             $errors = $userController->verifyUser($id, $_POST['csrf_token'] ?? null);
+            if (empty($errors)) {
+                $_SESSION['flash_success'] = 'Le dossier professionnel a été approuvé et activé.';
+            }
+        }
+        header('Location: index.php?action=admin_users');
+        exit;
+
+    case 'admin_delete_user':
+        AuthController::requireRole('admin');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $id = (int) ($_POST['id'] ?? 0);
+            $errors = $userController->deleteUser($id, $_POST['csrf_token'] ?? null, (int) $_SESSION['user_id']);
+            if (empty($errors)) {
+                $_SESSION['flash_success'] = 'Utilisateur supprimé définitivement.';
+            }
+        }
+        header('Location: index.php?action=admin_users');
+        exit;
+
+    /* =================================================================
+     *  MODULE 1 — RÉCOLTES & RENDEMENTS (Adem Ben Mimoun)
+     *  Entités : SaisonAgricole (1) ──< (N) Recolte
+     * ================================================================= */
+
+    // ----- Front-Office -----
+    case 'recoltes':
+        $saisonFiltre = (int) ($_GET['saison'] ?? 0);
+        $saisons = $recolteController->getAllSaisons();
+        $recoltesPubliques = $recolteController->getAllRecoltes($saisonFiltre);
+        $estAgriculteur = (($_SESSION['role'] ?? '') === 'agriculteur');
+        $mesRecoltes = $estAgriculteur ? $recolteController->getAllRecoltes(0, '', '', (int) $_SESSION['user_id']) : [];
+        $mesStats = $estAgriculteur ? $recolteController->getStatistiques((int) $_SESSION['user_id']) : [];
+        $saisonsOuvertes = $recolteController->getAllSaisons('en_cours');
+        require __DIR__ . '/views/front/recoltes.php';
+        break;
+
+    case 'recolte_create':
+    case 'recolte_update':
+    case 'recolte_delete':
+        AuthController::requireRole('agriculteur');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?action=recoltes');
+            exit;
+        }
+        $agriId = (int) $_SESSION['user_id'];
+        if ($action === 'recolte_create') {
+            $errors = $recolteController->createRecolte($_POST, $agriId);
+            $succes = 'Votre récolte a été enregistrée.';
+        } elseif ($action === 'recolte_update') {
+            $errors = $recolteController->updateRecolte($_POST, $agriId);
+            $succes = 'Votre récolte a été mise à jour.';
+        } else {
+            $errors = $recolteController->deleteRecolte((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null, $agriId);
+            $succes = 'Récolte supprimée.';
+        }
+        if (!empty($errors)) {
+            redirectAvecErreurs('index.php?action=recoltes#mes-recoltes', $errors, $action . ':' . (int) ($_POST['id'] ?? 0));
+        }
+        $_SESSION['flash_success'] = $succes;
+        header('Location: index.php?action=recoltes#mes-recoltes');
+        exit;
+
+    // ----- Back-Office -----
+    case 'admin_recoltes':
+        AuthController::requireRole('admin');
+        $onglet = ($_GET['onglet'] ?? 'recoltes') === 'saisons' ? 'saisons' : 'recoltes';
+        $filtreSaison = (int) ($_GET['saison'] ?? 0);
+        $filtreQualite = trim($_GET['qualite'] ?? '');
+        $recherche = trim($_GET['search'] ?? '');
+        $saisons = $recolteController->getAllSaisons();
+        $recoltes = $recolteController->getAllRecoltes($filtreSaison, $filtreQualite, $recherche);
+        $agriculteurs = $recolteController->getAgriculteurs();
+        $statsRecoltes = $recolteController->getStatistiques();
+        $pageTitle = 'Récoltes & Rendements';
+        $currentPage = 'recoltes';
+        $contentView = __DIR__ . '/views/back/recoltes.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_saison_create':
+    case 'admin_saison_update':
+    case 'admin_saison_delete':
+    case 'admin_recolte_create':
+    case 'admin_recolte_update':
+    case 'admin_recolte_delete':
+        AuthController::requireRole('admin');
+        $estSaison = str_starts_with($action, 'admin_saison');
+        $retour = 'index.php?action=admin_recoltes' . ($estSaison ? '&onglet=saisons' : '');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . $retour);
+            exit;
+        }
+        $messages = [
+            'admin_saison_create'  => 'Saison agricole ajoutée.',
+            'admin_saison_update'  => 'Saison agricole mise à jour.',
+            'admin_saison_delete'  => 'Saison agricole supprimée.',
+            'admin_recolte_create' => 'Récolte ajoutée.',
+            'admin_recolte_update' => 'Récolte mise à jour.',
+            'admin_recolte_delete' => 'Récolte supprimée.',
+        ];
+        $errors = match ($action) {
+            'admin_saison_create'  => $recolteController->createSaison($_POST),
+            'admin_saison_update'  => $recolteController->updateSaison($_POST),
+            'admin_saison_delete'  => $recolteController->deleteSaison((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null),
+            'admin_recolte_create' => $recolteController->createRecolte($_POST),
+            'admin_recolte_update' => $recolteController->updateRecolte($_POST),
+            'admin_recolte_delete' => $recolteController->deleteRecolte((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null),
+        };
+        if (!empty($errors)) {
+            redirectAvecErreurs($retour, $errors, $action . ':' . (int) ($_POST['id'] ?? 0));
+        }
+        $_SESSION['flash_success'] = $messages[$action];
+        header('Location: ' . $retour);
+        exit;
+
+    /* ============ FIN MODULE 1 — RÉCOLTES ============ */
+
+    case 'plantations':
+        $familleFiltre = $_GET['famille'] ?? '';
+        $varietes = $plantationController->listerVarietes($familleFiltre);
+        $estAgriculteur = (($_SESSION['role'] ?? '') === 'agriculteur');
+        $mesPlantations = $estAgriculteur ? $plantationController->listerPlantations(['agriculteur' => (int) $_SESSION['user_id']]) : [];
+        $mesCompteurs = $estAgriculteur ? $plantationController->compterParStatut((int) $_SESSION['user_id']) : [];
+        require __DIR__ . '/views/front/plantations.php';
+        break;
+
+    case 'plantation_form':
+        AuthController::requireRole('agriculteur');
+        $agriId = (int) $_SESSION['user_id'];
+        $plantation = isset($_GET['id']) ? $plantationController->trouverPlantation((int) $_GET['id']) : null;
+        if ($plantation !== null && $plantation->getAgriculteurId() !== $agriId) {
+            http_response_code(403);
+            die('<h1>403 — Cette plantation ne vous appartient pas.</h1><a href="index.php?action=plantations">Retour</a>');
+        }
+        $erreurs = [];
+        $saisie = $_POST;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $erreurs = $plantation === null
+                ? $plantationController->ajouterPlantation($_POST, $agriId)
+                : $plantationController->modifierPlantation(array_merge($_POST, ['id' => $plantation->getId()]), $agriId);
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = $plantation === null ? 'Plantation enregistrée dans votre calendrier.' : 'Plantation mise à jour.';
+                header('Location: index.php?action=plantations#mes-cultures');
+                exit;
+            }
+        }
+        $varietes = $plantationController->listerVarietes();
+        require __DIR__ . '/views/front/plantation_form.php';
+        break;
+
+    case 'plantation_delete':
+        AuthController::requireRole('agriculteur');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $erreurs = $plantationController->supprimerPlantation((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null, (int) $_SESSION['user_id']);
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Plantation supprimée.' : $erreurs['_global'];
+        }
+        header('Location: index.php?action=plantations#mes-cultures');
+        exit;
+
+    case 'admin_plantations':
+        AuthController::requireRole('admin');
+        $filtres = [
+            'statut'   => $_GET['statut'] ?? '',
+            'variete'  => (int) ($_GET['variete'] ?? 0),
+            'parcelle' => trim($_GET['parcelle'] ?? ''),
+        ];
+        $plantations = $plantationController->listerPlantations($filtres);
+        $compteurs = $plantationController->compterParStatut();
+        $varietes = $plantationController->listerVarietes();
+        $pageTitle = 'Cultures & Plantations';
+        $currentPage = 'plantations';
+        $contentView = __DIR__ . '/views/back/plantations.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_plantation_form':
+        AuthController::requireRole('admin');
+        $plantation = isset($_GET['id']) ? $plantationController->trouverPlantation((int) $_GET['id']) : null;
+        $erreurs = [];
+        $saisie = $_POST;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $erreurs = $plantation === null
+                ? $plantationController->ajouterPlantation($_POST)
+                : $plantationController->modifierPlantation(array_merge($_POST, ['id' => $plantation->getId()]));
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = $plantation === null ? 'Plantation ajoutée.' : 'Plantation mise à jour.';
+                header('Location: index.php?action=admin_plantations');
+                exit;
+            }
+        }
+        $varietes = $plantationController->listerVarietes();
+        $agriculteurs = $plantationController->listerAgriculteurs();
+        $pageTitle = $plantation === null ? 'Nouvelle plantation' : 'Modifier la plantation';
+        $currentPage = 'plantations';
+        $contentView = __DIR__ . '/views/back/plantation_form.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_plantation_delete':
+    case 'admin_variete_delete':
+        AuthController::requireRole('admin');
+        $retour = $action === 'admin_variete_delete' ? 'admin_varietes' : 'admin_plantations';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $erreurs = $action === 'admin_variete_delete'
+                ? $plantationController->supprimerVariete((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null)
+                : $plantationController->supprimerPlantation((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null);
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Suppression effectuée.' : $erreurs['_global'];
+        }
+        header('Location: index.php?action=' . $retour);
+        exit;
+
+    case 'admin_varietes':
+        AuthController::requireRole('admin');
+        $varietes = $plantationController->listerVarietes($_GET['famille'] ?? '');
+        $pageTitle = 'Catalogue des variétés';
+        $currentPage = 'plantations';
+        $contentView = __DIR__ . '/views/back/varietes.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_variete_form':
+        AuthController::requireRole('admin');
+        $variete = isset($_GET['id']) ? $plantationController->trouverVariete((int) $_GET['id']) : null;
+        $erreurs = [];
+        $saisie = $_POST;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $erreurs = $variete === null
+                ? $plantationController->ajouterVariete($_POST)
+                : $plantationController->modifierVariete(array_merge($_POST, ['id' => $variete->getId()]));
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = $variete === null ? 'Variété ajoutée au catalogue.' : 'Variété mise à jour.';
+                header('Location: index.php?action=admin_varietes');
+                exit;
+            }
+        }
+        $pageTitle = $variete === null ? 'Nouvelle variété' : 'Modifier la variété';
+        $currentPage = 'plantations';
+        $contentView = __DIR__ . '/views/back/variete_form.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'materiels':
+        $categorie = $_GET['categorie'] ?? '';
+        $materiels = $materielController->listerMateriels($categorie);
+        $estAgriculteur = (($_SESSION['role'] ?? '') === 'agriculteur');
+        $mesReservations = $estAgriculteur ? $materielController->listerReservations('', (int) $_SESSION['user_id']) : [];
+        require __DIR__ . '/views/front/materiels.php';
+        break;
+
+    case 'reservation_form':
+        AuthController::requireRole('agriculteur');
+        $userId = (int) $_SESSION['user_id'];
+        $reservation = isset($_GET['id']) ? $materielController->getReservation((int) $_GET['id']) : null;
+        if ($reservation !== null && ($reservation->getUserId() !== $userId || !$reservation->estModifiable())) {
+            header('Location: index.php?action=materiels');
+            exit;
+        }
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['Session expirée, veuillez réessayer.'];
+            } elseif ($reservation === null) {
+                $erreurs = $materielController->ajouterReservation($_POST, $userId);
+            } else {
+                $erreurs = $materielController->modifierReservation($reservation->getId(), $_POST, $userId);
+            }
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = 'Votre réservation a été enregistrée. Elle sera confirmée par l\'administrateur.';
+                header('Location: index.php?action=materiels#mes-reservations');
+                exit;
+            }
+        }
+        $materiels = $materielController->listerMateriels();
+        $materielChoisi = (int) ($_POST['materiel_id'] ?? ($reservation ? $reservation->getMaterielId() : ($_GET['materiel'] ?? 0)));
+        require __DIR__ . '/views/front/reservation_form.php';
+        break;
+
+    case 'reservation_annuler':
+        AuthController::requireRole('agriculteur');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $materielController->annulerReservation((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id']);
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Réservation annulée.' : $erreurs[0];
+        }
+        header('Location: index.php?action=materiels#mes-reservations');
+        exit;
+
+    case 'admin_materiels':
+        AuthController::requireRole('admin');
+        $materielEdite = isset($_GET['edit']) ? $materielController->getMateriel((int) $_GET['edit']) : null;
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['Session expirée, veuillez réessayer.'];
+            } elseif ($materielEdite === null) {
+                $erreurs = $materielController->ajouterMateriel($_POST);
+            } else {
+                $erreurs = $materielController->modifierMateriel($materielEdite->getId(), $_POST);
+            }
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = $materielEdite === null ? 'Matériel ajouté.' : 'Matériel modifié.';
+                header('Location: index.php?action=admin_materiels');
+                exit;
+            }
+        }
+        $materiels = $materielController->listerMateriels($_GET['categorie'] ?? '');
+        $pageTitle = 'Équipements agricoles';
+        $currentPage = 'materiels';
+        $contentView = __DIR__ . '/views/back/materiels.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_materiel_supprimer':
+        AuthController::requireRole('admin');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $materielController->supprimerMateriel((int) ($_POST['id'] ?? 0));
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Matériel supprimé.' : $erreurs[0];
+        }
+        header('Location: index.php?action=admin_materiels');
+        exit;
+
+    case 'admin_reservations':
+        AuthController::requireRole('admin');
+        $reservationEditee = isset($_GET['edit']) ? $materielController->getReservation((int) $_GET['edit']) : null;
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['Session expirée, veuillez réessayer.'];
+            } elseif ($reservationEditee === null) {
+                $erreurs = $materielController->ajouterReservation($_POST, (int) ($_POST['user_id'] ?? 0));
+            } else {
+                $erreurs = $materielController->modifierReservation($reservationEditee->getId(), $_POST);
+            }
+            if (empty($erreurs)) {
+                $_SESSION['flash_success'] = $reservationEditee === null ? 'Réservation ajoutée.' : 'Réservation modifiée.';
+                header('Location: index.php?action=admin_reservations');
+                exit;
+            }
+        }
+        $filtreStatut = $_GET['statut'] ?? '';
+        $reservations = $materielController->listerReservations($filtreStatut);
+        $materiels = $materielController->listerMateriels();
+        $agriculteurs = $materielController->listerAgriculteurs();
+        $pageTitle = 'Réservations de matériel';
+        $currentPage = 'materiels';
+        $contentView = __DIR__ . '/views/back/reservations.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_reservation_supprimer':
+        AuthController::requireRole('admin');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $materielController->supprimerReservation((int) ($_POST['id'] ?? 0));
+            $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Réservation supprimée.' : $erreurs[0];
+        }
+        header('Location: index.php?action=admin_reservations');
+        exit;
+
+    default:
+        http_response_code(404);
+        echo '<h1>404 — Page introuvable</h1><a href="index.php?action=home">Retour à l\'accueil</a>';
+        break;
+}
+
+
+
