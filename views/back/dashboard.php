@@ -16,6 +16,16 @@ $repartition = [
         <?php unset($_SESSION['flash_success']); ?>
     <?php endif; ?>
 
+    <!-- Bandeau de bienvenue -->
+    <div class="welcome-banner mb-4">
+        <div class="small text-uppercase fw-semibold" style="letter-spacing:.12em;color:#fcd34d">Back-Office AgriPulse</div>
+        <h2 class="h3 fw-bold mb-1">Bonjour <?= htmlspecialchars($_SESSION['prenom'] ?? 'Administrateur', ENT_QUOTES, 'UTF-8') ?></h2>
+        <p class="mb-0 opacity-75">Voici l'état de la communauté AgriPulse aujourd'hui.</p>
+        <svg class="pulse" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 50 H330 L355 50 L372 12 L392 72 L410 30 L425 50 H600" fill="none" stroke="#4ADE80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+
     <!-- KPIs -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">

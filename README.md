@@ -36,3 +36,7 @@ Plateforme web collaborative développée en **PHP 8 (Architecture MVC)** et **M
    cd C:\xampp\htdocs
    git clone [https://github.com/bmn-Adem/2A14-AgriPulse.git](https://github.com/bmn-Adem/2A14-AgriPulse.git)
    cd 2A14-AgriPulse
+## Crédits visuels
+* **Logo & charte graphique** : identité AgriPulse définie dans la présentation du projet (Vert Forêt `#064E3B`, Vert Éco `#16A34A`, Ocre Terre `#CA8A04`, Bleu Nuit `#0F172A`).
+* **Photographies** : [Unsplash](https://unsplash.com) (licence Unsplash, usage libre), stockées localement dans `public/assets/images/`.
+* **Typographies** : Exo 2 & Inter (Google Fonts).

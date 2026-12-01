@@ -4,17 +4,24 @@ require __DIR__ . '/../includes/head.php';
 require __DIR__ . '/../includes/spinner.php';
 require __DIR__ . '/../includes/navbar.php';
 ?>
-<main class="flex-grow-1 py-4">
+<main class="flex-grow-1 py-5">
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card card-agri p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex p-3 mb-2">
-                        <i class="bi bi-shield-lock-fill fs-2"></i>
+        <div class="col-xl-10">
+            <div class="auth-shell row g-0">
+                <div class="col-lg-6 d-none d-lg-flex">
+                    <div class="auth-visual w-100" style="background-image:url('public/assets/images/irrigation.jpg')">
+                        <img src="public/assets/images/logo-agripulse-blanc.png" alt="AgriPulse" class="auth-logo">
+                        <h2 class="fw-bold mb-2">Bon retour parmi nous</h2>
+                        <p class="mb-0 opacity-75">Suivez vos parcelles, vos récoltes et vos réservations de matériel en un coup d'œil.</p>
                     </div>
-                    <h3 class="fw-bold mb-1">Connexion AgriPulse</h3>
-                    <p class="text-muted small">Accédez à votre espace sécurisé</p>
+                </div>
+                <div class="col-lg-6">
+            <div class="auth-form">
+                <div class="mb-4">
+                    <div class="section-kicker mb-1">Espace sécurisé</div>
+                    <h3 class="fw-bold text-foret mb-1">Connexion</h3>
+                    <p class="text-muted small mb-0">Accédez à votre espace AgriPulse</p>
                 </div>
 
                 <?php if (!empty($_SESSION['flash_success'])): ?>
@@ -58,8 +65,10 @@ require __DIR__ . '/../includes/navbar.php';
                 <hr class="my-4">
                 <p class="text-center small text-muted mb-0">
                     Pas encore de compte ?
-                    <a href="index.php?action=register" class="fw-semibold text-success text-decoration-none">Créer un compte multi-profils</a>
+                    <a href="index.php?action=register" class="fw-semibold text-eco text-decoration-none">Créer un compte</a>
                 </p>
+            </div>
+                </div>
             </div>
         </div>
     </div>

@@ -11,14 +11,28 @@ $gouvernorats = [
     'Nabeul', 'Sfax', 'Sidi Bouzid', 'Siliana', 'Sousse', 'Tataouine', 'Tozeur', 'Tunis', 'Zaghouan'
 ];
 ?>
-<main class="flex-grow-1 py-4">
+<main class="flex-grow-1 py-5">
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-lg-9">
-            <div class="card card-agri p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <h2 class="fw-bold text-success mb-1"><i class="bi bi-person-plus-fill me-2"></i>Création de Compte AgriPulse</h2>
-                    <p class="text-muted">Choisissez votre profil métier pour adapter les pièces justificatives requises</p>
+        <div class="col-12">
+            <div class="auth-shell row g-0">
+                <div class="col-lg-4 d-none d-lg-flex">
+                    <div class="auth-visual w-100" style="background-image:url('public/assets/images/plantations.jpg')">
+                        <img src="public/assets/images/logo-agripulse-blanc.png" alt="AgriPulse" class="auth-logo">
+                        <h2 class="fw-bold mb-3">Semez l'avenir avec nous</h2>
+                        <ul class="list-unstyled small d-grid gap-2 mb-0 opacity-90">
+                            <li><i class="bi bi-check-circle-fill me-2 text-success"></i>Agriculteurs vérifiés (CIN + UTAP / CRDA)</li>
+                            <li><i class="bi bi-check-circle-fill me-2 text-success"></i>Clients B2C activés immédiatement</li>
+                            <li><i class="bi bi-check-circle-fill me-2 text-success"></i>Professionnels B2B avec matricule fiscal</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+            <div class="auth-form">
+                <div class="mb-4">
+                    <div class="section-kicker mb-1">Inscription</div>
+                    <h2 class="fw-bold text-foret mb-1">Créer mon compte AgriPulse</h2>
+                    <p class="text-muted mb-0">Choisissez votre profil : les pièces justificatives s'adaptent automatiquement.</p>
                 </div>
 
                 <?php if (!empty($errors)): ?>
@@ -200,6 +214,8 @@ $gouvernorats = [
                         <i class="bi bi-check2-circle me-1"></i>Finaliser mon inscription
                     </button>
                 </form>
+            </div>
+                </div>
             </div>
         </div>
     </div>

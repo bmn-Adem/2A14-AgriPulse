@@ -9,11 +9,11 @@ $modules = [
 ];
 ?>
 <aside class="admin-sidebar d-flex flex-column flex-shrink-0">
-    <a href="index.php?action=admin_dashboard" class="brand d-flex align-items-center gap-2 px-3 py-4">
-        <i class="bi bi-flower1 fs-3 text-success"></i>
-        <span class="label fw-bold fs-5">AgriPulse</span>
-        <span class="badge badge-admin">ADMINISTRATION</span>
+    <a href="index.php?action=admin_dashboard" class="brand d-flex align-items-center gap-2 px-3 pt-4 pb-2">
+        <img src="public/assets/images/logo-embleme.png" alt="Logo AgriPulse" class="brand-emblem">
+        <span class="label brand-word">Agri<span>Pulse</span></span>
     </a>
+    <div class="px-3 pb-3"><span class="badge badge-admin">ADMINISTRATION</span></div>
 
     <div class="nav-section">Pilotage</div>
     <nav class="nav flex-column">

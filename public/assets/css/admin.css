@@ -1,31 +1,59 @@
-/* AgriPulse — Back-Office (visuellement distinct du Front-Office) */
+/* =========================================================
+   AgriPulse — Back-Office (visuellement distinct du Front-Office)
+   Charte : Vert Forêt #064E3B · Vert Éco #16A34A · Ocre Terre #CA8A04 · Bleu Nuit #0F172A
+   ========================================================= */
 :root {
-    --admin-sidebar: #0f172a;
+    --ap-foret: #064E3B;
+    --ap-eco: #16A34A;
+    --ap-ocre: #CA8A04;
+    --ap-nuit: #0F172A;
     --admin-sidebar-hover: #1e293b;
-    --admin-accent: #16a34a;
-    --admin-bg: #f1f5f9;
-    --agri-primary: #1b5e20;
+    --admin-bg: #F1F5F4;
+    --agri-primary: #064E3B;
+    /* Alignement des couleurs Bootstrap sur la charte */
+    --bs-primary: #064E3B; --bs-primary-rgb: 6, 78, 59;
+    --bs-success: #16A34A; --bs-success-rgb: 22, 163, 74;
+    --bs-warning: #CA8A04; --bs-warning-rgb: 202, 138, 4;
+    --bs-info: #0EA5E9; --bs-info-rgb: 14, 165, 233;
 }
-body.admin-body { background-color: var(--admin-bg); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+body.admin-body { background-color: var(--admin-bg); color: var(--ap-nuit); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+h1, h2, h3, h4, h5, h6 { font-family: 'Exo 2', 'Inter', sans-serif; }
 
-.admin-sidebar { width: 250px; min-height: 100vh; background: var(--admin-sidebar); position: sticky; top: 0; align-self: flex-start; }
-.admin-sidebar .brand { color: #fff; text-decoration: none; flex-wrap: wrap; }
-.admin-sidebar .badge-admin { background: var(--admin-accent); font-size: .65rem; letter-spacing: .08em; }
-.admin-sidebar .nav-section { color: #64748b; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; padding: 1rem 1.25rem .4rem; }
-.admin-sidebar .nav-link { color: #cbd5e1; padding: .6rem 1.25rem; border-left: 3px solid transparent; }
+/* Sidebar */
+.admin-sidebar {
+    width: 260px; min-height: 100vh; position: sticky; top: 0; align-self: flex-start;
+    background: linear-gradient(180deg, var(--ap-nuit) 0%, #0b1324 70%, #062a22 100%);
+}
+.admin-sidebar .brand { color: #fff; text-decoration: none; }
+.admin-sidebar .brand-emblem { width: 42px; height: 42px; border-radius: 50%; background: #fff; padding: 3px; object-fit: contain; }
+.admin-sidebar .brand-word { font-family: 'Exo 2', sans-serif; font-weight: 700; font-size: 1.35rem; color: #fff; }
+.admin-sidebar .brand-word span { color: #4ADE80; }
+.admin-sidebar .badge-admin { background: var(--ap-ocre); font-size: .62rem; letter-spacing: .12em; }
+.admin-sidebar .nav-section { color: #64748b; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; padding: 1rem 1.25rem .4rem; }
+.admin-sidebar .nav-link { color: #cbd5e1; padding: .62rem 1.25rem; border-left: 3px solid transparent; border-radius: 0 10px 10px 0; margin-right: .75rem; }
 .admin-sidebar .nav-link:hover { background: var(--admin-sidebar-hover); color: #fff; }
-.admin-sidebar .nav-link.active { background: var(--admin-sidebar-hover); color: #fff; border-left-color: var(--admin-accent); font-weight: 600; }
+.admin-sidebar .nav-link.active { background: rgba(22, 163, 74, .16); color: #fff; border-left-color: var(--ap-eco); font-weight: 600; }
+.admin-sidebar .nav-link.active i { color: #4ADE80; }
 .admin-sidebar .nav-link.disabled { color: #475569; }
 
+/* Topbar & footer */
 .admin-topbar { background: #fff; border-bottom: 1px solid #e2e8f0; }
+.admin-topbar h1 { color: var(--ap-foret); }
 .admin-footer { border-top: 1px solid #e2e8f0; }
 
 /* Composants partagés avec les vues Back-Office */
-.btn-agri { background-color: var(--agri-primary); border-color: var(--agri-primary); color: #fff; }
-.btn-agri:hover { background-color: #144718; border-color: #144718; color: #fff; }
-.card-agri { border: none; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
+.btn-agri { background-color: var(--ap-eco); border-color: var(--ap-eco); color: #fff; font-weight: 600; }
+.btn-agri:hover { background-color: var(--ap-foret); border-color: var(--ap-foret); color: #fff; }
+.card-agri { border: none; border-radius: 14px; box-shadow: 0 10px 30px -18px rgba(6, 78, 59, .45); }
+
+/* Bandeau de bienvenue du tableau de bord */
+.welcome-banner {
+    border-radius: 16px; color: #fff; padding: 1.6rem 1.8rem; position: relative; overflow: hidden;
+    background: linear-gradient(110deg, rgba(6, 78, 59, .96), rgba(6, 78, 59, .75)), url('../images/hero-oliveraie.jpg') center 65% / cover;
+}
+.welcome-banner .pulse { position: absolute; right: 0; bottom: 10px; width: 55%; opacity: .5; }
 
 @media (max-width: 991.98px) {
-    .admin-sidebar { width: 72px; }
+    .admin-sidebar { width: 76px; }
     .admin-sidebar .label, .admin-sidebar .nav-section, .admin-sidebar .badge-admin { display: none; }
 }
