@@ -28,13 +28,30 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/UserController.php';
+require_once __DIR__ . '/controllers/RecolteController.php';     // Module 1 — Récoltes (Adem)
 
 $authController = new AuthController();
 $userController = new UserController();
+$recolteController = new RecolteController();
 $csrfToken = $authController->getCsrfToken();
 
 $action = $_GET['action'] ?? 'home';
 $errors = [];
+
+/**
+ * Pattern POST/Redirect/GET : en cas d'erreurs de validation, on mémorise les erreurs,
+ * les valeurs saisies et le formulaire à rouvrir, puis on redirige.
+ */
+function redirectAvecErreurs(string $url, array $errors, string $modal): void
+{
+    $old = $_POST;
+    unset($old['csrf_token']);
+    $_SESSION['flash_errors'] = $errors;
+    $_SESSION['old_input'] = $old;
+    $_SESSION['open_modal'] = $modal;
+    header('Location: ' . $url);
+    exit;
+}
 
 switch ($action) {
     case 'home':
@@ -198,6 +215,104 @@ switch ($action) {
         }
         header('Location: index.php?action=admin_users');
         exit;
+
+    /* =================================================================
+     *  MODULE 1 — RÉCOLTES & RENDEMENTS (Adem Ben Mimoun)
+     *  Entités : SaisonAgricole (1) ──< (N) Recolte
+     * ================================================================= */
+
+    // ----- Front-Office -----
+    case 'recoltes':
+        $saisonFiltre = (int) ($_GET['saison'] ?? 0);
+        $saisons = $recolteController->getAllSaisons();
+        $recoltesPubliques = $recolteController->getAllRecoltes($saisonFiltre);
+        $estAgriculteur = (($_SESSION['role'] ?? '') === 'agriculteur');
+        $mesRecoltes = $estAgriculteur ? $recolteController->getAllRecoltes(0, '', '', (int) $_SESSION['user_id']) : [];
+        $mesStats = $estAgriculteur ? $recolteController->getStatistiques((int) $_SESSION['user_id']) : [];
+        $saisonsOuvertes = $recolteController->getAllSaisons('en_cours');
+        require __DIR__ . '/views/front/recoltes.php';
+        break;
+
+    case 'recolte_create':
+    case 'recolte_update':
+    case 'recolte_delete':
+        AuthController::requireRole('agriculteur');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?action=recoltes');
+            exit;
+        }
+        $agriId = (int) $_SESSION['user_id'];
+        if ($action === 'recolte_create') {
+            $errors = $recolteController->createRecolte($_POST, $agriId);
+            $succes = 'Votre récolte a été enregistrée.';
+        } elseif ($action === 'recolte_update') {
+            $errors = $recolteController->updateRecolte($_POST, $agriId);
+            $succes = 'Votre récolte a été mise à jour.';
+        } else {
+            $errors = $recolteController->deleteRecolte((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null, $agriId);
+            $succes = 'Récolte supprimée.';
+        }
+        if (!empty($errors)) {
+            redirectAvecErreurs('index.php?action=recoltes#mes-recoltes', $errors, $action . ':' . (int) ($_POST['id'] ?? 0));
+        }
+        $_SESSION['flash_success'] = $succes;
+        header('Location: index.php?action=recoltes#mes-recoltes');
+        exit;
+
+    // ----- Back-Office -----
+    case 'admin_recoltes':
+        AuthController::requireRole('admin');
+        $onglet = ($_GET['onglet'] ?? 'recoltes') === 'saisons' ? 'saisons' : 'recoltes';
+        $filtreSaison = (int) ($_GET['saison'] ?? 0);
+        $filtreQualite = trim($_GET['qualite'] ?? '');
+        $recherche = trim($_GET['search'] ?? '');
+        $saisons = $recolteController->getAllSaisons();
+        $recoltes = $recolteController->getAllRecoltes($filtreSaison, $filtreQualite, $recherche);
+        $agriculteurs = $recolteController->getAgriculteurs();
+        $statsRecoltes = $recolteController->getStatistiques();
+        $pageTitle = 'Récoltes & Rendements';
+        $currentPage = 'recoltes';
+        $contentView = __DIR__ . '/views/back/recoltes.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_saison_create':
+    case 'admin_saison_update':
+    case 'admin_saison_delete':
+    case 'admin_recolte_create':
+    case 'admin_recolte_update':
+    case 'admin_recolte_delete':
+        AuthController::requireRole('admin');
+        $estSaison = str_starts_with($action, 'admin_saison');
+        $retour = 'index.php?action=admin_recoltes' . ($estSaison ? '&onglet=saisons' : '');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: ' . $retour);
+            exit;
+        }
+        $messages = [
+            'admin_saison_create'  => 'Saison agricole ajoutée.',
+            'admin_saison_update'  => 'Saison agricole mise à jour.',
+            'admin_saison_delete'  => 'Saison agricole supprimée.',
+            'admin_recolte_create' => 'Récolte ajoutée.',
+            'admin_recolte_update' => 'Récolte mise à jour.',
+            'admin_recolte_delete' => 'Récolte supprimée.',
+        ];
+        $errors = match ($action) {
+            'admin_saison_create'  => $recolteController->createSaison($_POST),
+            'admin_saison_update'  => $recolteController->updateSaison($_POST),
+            'admin_saison_delete'  => $recolteController->deleteSaison((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null),
+            'admin_recolte_create' => $recolteController->createRecolte($_POST),
+            'admin_recolte_update' => $recolteController->updateRecolte($_POST),
+            'admin_recolte_delete' => $recolteController->deleteRecolte((int) ($_POST['id'] ?? 0), $_POST['csrf_token'] ?? null),
+        };
+        if (!empty($errors)) {
+            redirectAvecErreurs($retour, $errors, $action . ':' . (int) ($_POST['id'] ?? 0));
+        }
+        $_SESSION['flash_success'] = $messages[$action];
+        header('Location: ' . $retour);
+        exit;
+
+    /* ============ FIN MODULE 1 — RÉCOLTES ============ */
 
     default:
         http_response_code(404);
