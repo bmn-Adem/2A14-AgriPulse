@@ -60,4 +60,57 @@ class VarieteCultureModel
             (string) ($row['famille'] ?? 'cereale'),
             (int) ($row['duree_cycle_jours'] ?? 0),
             (int) ($row['mois_semis_debut'] ?? 1),
-            (int) ($row['mois_semis_fin']
+            (int) ($row['mois_semis_fin'] ?? 1),
+            (string) ($row['besoin_eau'] ?? 'moyen'),
+            $row['description'] ?? null,
+            (int) ($row['nb_plantations'] ?? 0)
+        );
+    }
+
+    public function getId(): ?int { return $this->id; }
+    public function setId(?int $id): void { $this->id = $id; }
+
+    public function getNom(): string { return $this->nom; }
+    public function setNom(string $nom): void { $this->nom = $nom; }
+
+    public function getFamille(): string { return $this->famille; }
+    public function setFamille(string $famille): void { $this->famille = $famille; }
+
+    public function getDureeCycleJours(): int { return $this->dureeCycleJours; }
+    public function setDureeCycleJours(int $jours): void { $this->dureeCycleJours = $jours; }
+
+    public function getMoisSemisDebut(): int { return $this->moisSemisDebut; }
+    public function setMoisSemisDebut(int $mois): void { $this->moisSemisDebut = $mois; }
+
+    public function getMoisSemisFin(): int { return $this->moisSemisFin; }
+    public function setMoisSemisFin(int $mois): void { $this->moisSemisFin = $mois; }
+
+    public function getBesoinEau(): string { return $this->besoinEau; }
+    public function setBesoinEau(string $besoin): void { $this->besoinEau = $besoin; }
+
+    public function getDescription(): ?string { return $this->description; }
+    public function setDescription(?string $description): void { $this->description = $description; }
+
+    public function getNbPlantations(): int { return $this->nbPlantations; }
+
+    public function getFamilleLibelle(): string { return self::FAMILLES[$this->famille] ?? $this->famille; }
+    public function getBesoinEauLibelle(): string { return self::BESOINS_EAU[$this->besoinEau] ?? $this->besoinEau; }
+
+    public function getPeriodeSemis(): string
+    {
+        return self::MOIS[$this->moisSemisDebut] . ' → ' . self::MOIS[$this->moisSemisFin];
+    }
+
+    public function accepteSemisEnMois(int $mois): bool
+    {
+        if ($this->moisSemisDebut <= $this->moisSemisFin) {
+            return $mois >= $this->moisSemisDebut && $mois <= $this->moisSemisFin;
+        }
+        return $mois >= $this->moisSemisDebut || $mois <= $this->moisSemisFin;
+    }
+
+    public function calculerDateRecolte(string $dateSemis): string
+    {
+        return (new DateTime($dateSemis))->modify('+' . $this->dureeCycleJours . ' days')->format('Y-m-d');
+    }
+}
