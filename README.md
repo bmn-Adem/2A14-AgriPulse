@@ -37,7 +37,7 @@ Plateforme web collaborative développée en **PHP 8 (Architecture MVC)** et **M
    git clone https://github.com/bmn-Adem/2A14-AgriPulse.git
    cd 2A14-AgriPulse
    ```
-3. **Créer la base de données** : dans phpMyAdmin, importer `database/agripulse.sql`, puis les scripts des modules (`database/module_recoltes.sql`, `database/module_plantations.sql`).
+3. **Créer la base de données** : dans phpMyAdmin, importer `database/agripulse.sql`, puis les scripts des modules (`database/module_recoltes.sql`, `database/module_plantations.sql`, `database/module_materiels.sql`).
 4. **Lancer l'application** : démarrer Apache et MySQL dans XAMPP, puis ouvrir `http://localhost/2A14-AgriPulse/index.php`.
    * Administrateur : `admin@agripulse.tn` / `password`
    * Agriculteur : `agriculteur@agripulse.tn` / `password`
@@ -87,7 +87,26 @@ Plateforme web collaborative développée en **PHP 8 (Architecture MVC)** et **M
 6. Une variété utilisée **ne peut pas être supprimée** ; si sa durée de cycle change, les dates de récolte des plantations actives sont **recalculées**.
 7. Une plantation récoltée reste dans l'**historique** : elle ne peut plus être supprimée.
 
+## Module 3 — Équipements partagés (Issra Troudi)
+
+Entités : `Materiel` (1) → `Reservation` (N), jointure `reservations.materiel_id → materiels.id`.
+
+- Back-office : `index.php?action=admin_materiels` et `index.php?action=admin_reservations` (CRUD complet).
+- Front-office : `index.php?action=materiels` (catalogue + mes réservations) et `index.php?action=reservation_form`.
+- Base : importer `database/module_materiels.sql` après `agripulse.sql`.
+
+Règles métier :
+1. Un matériel en maintenance ne peut pas être réservé.
+2. Pas de chevauchement de dates pour un même matériel.
+3. Prix total = nombre de jours × prix par jour (calculé automatiquement).
+4. Date de début non passée, fin après début, 30 jours maximum.
+5. Un matériel avec des réservations actives ne peut pas être supprimé.
+6. Un agriculteur gère uniquement ses réservations, tant qu'elles sont en attente.
+
 ## Crédits visuels
 * **Logo & charte graphique** : identité AgriPulse définie dans la présentation du projet (Vert Forêt `#064E3B`, Vert Éco `#16A34A`, Ocre Terre `#CA8A04`, Bleu Nuit `#0F172A`).
 * **Photographies** : [Unsplash](https://unsplash.com) (licence Unsplash, usage libre), stockées localement dans `public/assets/images/`.
 * **Typographies** : Exo 2 & Inter (Google Fonts).
+
+
+

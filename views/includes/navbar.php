@@ -16,6 +16,7 @@
                 <li class="nav-item"><a class="nav-link" href="index.php?action=home#modules">Nos pôles</a></li>
                 <li class="nav-item"><a class="nav-link <?= $currentAction === 'recoltes' ? 'active' : '' ?>" href="index.php?action=recoltes">Récoltes</a></li>
                 <li class="nav-item"><a class="nav-link <?= in_array($currentAction, ['plantations', 'plantation_form'], true) ? 'active' : '' ?>" href="index.php?action=plantations">Cultures</a></li>
+                <li class="nav-item"><a class="nav-link <?= in_array($currentAction, ['materiels', 'reservation_form'], true) ? 'active' : '' ?>" href="index.php?action=materiels">Équipements</a></li>
                 <li class="nav-item"><a class="nav-link" href="index.php?action=home#profils">Profils</a></li>
                 <?php if ($isAuth && $userRole === 'admin'): ?>
                     <li class="nav-item">
@@ -40,3 +41,6 @@
         </div>
     </div>
 </nav>
+
+
+

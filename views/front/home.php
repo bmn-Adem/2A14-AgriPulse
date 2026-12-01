@@ -111,7 +111,7 @@ $modules = [
                 </div>
                 <div class="col-lg-7">
                     <div class="row g-4">
-                        <?php $liens = ['02' => 'plantations']; ?>
+                        <?php $liens = ['02' => 'plantations', '03' => 'materiels']; ?>
                         <?php foreach (array_slice($modules, 1) as $m): $lien = $liens[$m['num']] ?? null; ?>
                             <div class="col-md-6 reveal">
                                 <<?= $lien ? 'a href="index.php?action=' . $lien . '"' : 'div' ?> class="module-card">
