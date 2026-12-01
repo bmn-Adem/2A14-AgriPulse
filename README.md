@@ -34,8 +34,14 @@ Plateforme web collaborative développée en **PHP 8 (Architecture MVC)** et **M
 2. **Cloner le dépôt** dans le répertoire `htdocs` de XAMPP :
    ```bash
    cd C:\xampp\htdocs
-   git clone [https://github.com/bmn-Adem/2A14-AgriPulse.git](https://github.com/bmn-Adem/2A14-AgriPulse.git)
+   git clone https://github.com/bmn-Adem/2A14-AgriPulse.git
    cd 2A14-AgriPulse
+   ```
+3. **Créer la base de données** : dans phpMyAdmin, importer `database/agripulse.sql`, puis les scripts des modules (`database/module_recoltes.sql`, `database/module_plantations.sql`).
+4. **Lancer l'application** : démarrer Apache et MySQL dans XAMPP, puis ouvrir `http://localhost/2A14-AgriPulse/index.php`.
+   * Administrateur : `admin@agripulse.tn` / `password`
+   * Agriculteur : `agriculteur@agripulse.tn` / `password`
+
 ## Module 1 — Récoltes & Rendements (Adem Ben Mimoun)
 
 **Entités liées par jointure :** `SaisonAgricole` (1) ──< (N) `Recolte` via la clé étrangère `recoltes.saison_id` (chaque récolte est aussi rattachée à un agriculteur `users.id`).
@@ -57,6 +63,29 @@ Plateforme web collaborative développée en **PHP 8 (Architecture MVC)** et **M
 4. Une saison dure **au plus 12 mois**, avec une date de fin postérieure à la date de début.
 5. Une saison contenant des récoltes **ne peut pas être supprimée**, ni réduite au point d'exclure des récoltes existantes.
 6. Un agriculteur ne gère **que ses propres récoltes** (Front-Office).
+
+## Module 2 — Cultures & Plantations (Yassine Annebi)
+
+**Entités liées par jointure :** `VarieteCulture` (1) ──< (N) `Plantation` via la clé étrangère `plantations.variete_id` (chaque plantation est aussi rattachée à un agriculteur `users.id`).
+
+**Installation :** après `database/agripulse.sql`, importer `database/module_plantations.sql` dans phpMyAdmin.
+
+| Couche | Fichiers |
+|---|---|
+| Modèles | `models/VarieteCultureModel.php`, `models/PlantationModel.php` |
+| Contrôleur | `controllers/PlantationController.php` |
+| Back-Office | `views/back/plantations.php`, `views/back/plantation_form.php`, `views/back/varietes.php`, `views/back/variete_form.php` |
+| Front-Office | `views/front/plantations.php` (catalogue + « Mon calendrier de cultures »), `views/front/plantation_form.php` |
+| Validation JS | `public/assets/js/plantations.js` (API Constraint Validation + règles métier) |
+
+**Règles métiers :**
+1. La **date de récolte prévue** est calculée automatiquement : date de semis + durée du cycle de la variété.
+2. Le semis n'est autorisé que pendant la **fenêtre de semis** de la variété (ex. blé : novembre → décembre).
+3. Le **statut** suit le cycle de vie (semée → en croissance → prête → récoltée) : il ne peut qu'avancer ; « récoltée » et « échec » sont définitifs.
+4. **Rotation des parcelles** : une parcelle ne porte qu'une seule culture active à la fois.
+5. Une plantation ne peut être déclarée « prête » ou « récoltée » qu'après **80 % de son cycle**.
+6. Une variété utilisée **ne peut pas être supprimée** ; si sa durée de cycle change, les dates de récolte des plantations actives sont **recalculées**.
+7. Une plantation récoltée reste dans l'**historique** : elle ne peut plus être supprimée.
 
 ## Crédits visuels
 * **Logo & charte graphique** : identité AgriPulse définie dans la présentation du projet (Vert Forêt `#064E3B`, Vert Éco `#16A34A`, Ocre Terre `#CA8A04`, Bleu Nuit `#0F172A`).
