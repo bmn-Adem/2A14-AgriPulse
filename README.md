@@ -37,7 +37,7 @@ Plateforme web collaborative développée en **PHP 8 (Architecture MVC)** et **M
    git clone https://github.com/bmn-Adem/2A14-AgriPulse.git
    cd 2A14-AgriPulse
    ```
-3. **Créer la base de données** : dans phpMyAdmin, importer `database/agripulse.sql`, puis les scripts des modules (`database/module_recoltes.sql`, `database/module_plantations.sql`, `database/module_materiels.sql`, `database/module_diagnostics.sql`).
+3. **Créer la base de données** : dans phpMyAdmin, importer `database/agripulse.sql`, puis les scripts des modules (`database/module_recoltes.sql`, `database/module_plantations.sql`, `database/module_materiels.sql`, `database/module_ateliers.sql`, `database/module_diagnostics.sql`).
 4. **Lancer l'application** : démarrer Apache et MySQL dans XAMPP, puis ouvrir `http://localhost/2A14-AgriPulse/index.php`.
    * Administrateur : `admin@agripulse.tn` / `password`
    * Agriculteur : `agriculteur@agripulse.tn` / `password`
@@ -102,6 +102,28 @@ Règles métier :
 4. Date de début non passée, fin après début, 30 jours maximum.
 5. Un matériel avec des réservations actives ne peut pas être supprimé.
 6. Un agriculteur gère uniquement ses réservations, tant qu'elles sont en attente.
+
+## Module 4 — Ateliers écologiques (Mohamed Koussay Aoun)
+
+**Entités liées par jointure :** `AtelierEco` (1) ──< (N) `SessionAtelier` via la clé étrangère `sessions_atelier.atelier_id` (chaque session est animée par un agriculteur `users.id`).
+
+**Installation :** après `database/agripulse.sql`, importer `database/module_ateliers.sql` dans phpMyAdmin.
+
+| Couche | Fichiers |
+|---|---|
+| Modèles | `models/AtelierEcoModel.php`, `models/SessionAtelierModel.php` (setters chaînables + `hydrate()`) |
+| Contrôleur | `controllers/AtelierController.php` |
+| Back-Office | `views/back/ateliers.php` (catalogue en tuiles), `views/back/sessions.php` (planning) — formulaires en panneau latéral (offcanvas) |
+| Front-Office | `views/front/ateliers.php` (catalogue + agenda + « Les sessions que j'anime »), `views/front/session_form.php` |
+| Validation JS | `public/assets/js/ateliers.js` (contrôle à la sortie de chaque champ + aperçu de l'heure de fin) |
+
+**Règles métiers :**
+1. Une session est planifiée **au moins 3 jours à l'avance** et **au plus 6 mois** à l'avance.
+2. L'**heure de fin est calculée automatiquement** (début + durée de l'atelier) et la session doit se dérouler entre **08:00 et 20:00**.
+3. Le nombre de places est compris entre **5 et la capacité maximale** de l'atelier ; la capacité d'un atelier ne peut pas descendre sous les places d'une session à venir.
+4. Un animateur ne peut pas animer **deux sessions le même jour**.
+5. Un atelier **désactivé** n'accepte plus de nouvelles sessions ; un atelier qui a des sessions **ne peut pas être supprimé**.
+6. Un agriculteur propose des sessions (statut « proposée ») qu'il peut modifier ou annuler **tant qu'elles ne sont pas confirmées** par l'administrateur.
 
 ## Module 5 — Diagnostic des sols (Amenallah Hadji)
 

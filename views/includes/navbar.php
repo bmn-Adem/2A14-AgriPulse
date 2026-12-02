@@ -17,6 +17,7 @@
                 <li class="nav-item"><a class="nav-link <?= $currentAction === 'recoltes' ? 'active' : '' ?>" href="index.php?action=recoltes">Récoltes</a></li>
                 <li class="nav-item"><a class="nav-link <?= in_array($currentAction, ['plantations', 'plantation_form'], true) ? 'active' : '' ?>" href="index.php?action=plantations">Cultures</a></li>
                 <li class="nav-item"><a class="nav-link <?= in_array($currentAction, ['materiels', 'reservation_form'], true) ? 'active' : '' ?>" href="index.php?action=materiels">Équipements</a></li>
+                <li class="nav-item"><a class="nav-link <?= in_array($currentAction, ['ateliers', 'session_form'], true) ? 'active' : '' ?>" href="index.php?action=ateliers">Ateliers</a></li>
                 <li class="nav-item"><a class="nav-link <?= in_array($currentAction, ['diagnostics', 'diagnostic_form'], true) ? 'active' : '' ?>" href="index.php?action=diagnostics">Diagnostic</a></li>
                 <li class="nav-item"><a class="nav-link" href="index.php?action=home#profils">Profils</a></li>
                 <?php if ($isAuth && $userRole === 'admin'): ?>
