@@ -32,6 +32,7 @@ require_once __DIR__ . '/controllers/RecolteController.php';     // Module 1 —
 require_once __DIR__ . '/controllers/PlantationController.php';
 require_once __DIR__ . '/controllers/MaterielController.php';
 require_once __DIR__ . '/controllers/DiagnosticController.php';
+require_once __DIR__ . '/controllers/AtelierController.php';
 
 $authController = new AuthController();
 $userController = new UserController();
@@ -39,6 +40,7 @@ $recolteController = new RecolteController();
 $plantationController = new PlantationController();
 $materielController = new MaterielController();
 $diagnosticController = new DiagnosticController();
+$atelierController = new AtelierController();
 $csrfToken = $authController->getCsrfToken();
 
 $action = $_GET['action'] ?? 'home';
@@ -171,8 +173,7 @@ switch ($action) {
         $contentView = __DIR__ . '/views/back/users.php';
         require __DIR__ . '/views/layout_admin.php';
         break;
-
-    case 'admin_update_user':
+        case 'admin_update_user':
         AuthController::requireRole('admin');
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors = $userController->updateUser($_POST, (int) $_SESSION['user_id']);
@@ -264,8 +265,7 @@ switch ($action) {
         $_SESSION['flash_success'] = $succes;
         header('Location: index.php?action=recoltes#mes-recoltes');
         exit;
-
-    // ----- Back-Office -----
+        // ----- Back-Office -----
     case 'admin_recoltes':
         AuthController::requireRole('admin');
         $onglet = ($_GET['onglet'] ?? 'recoltes') === 'saisons' ? 'saisons' : 'recoltes';
@@ -361,7 +361,6 @@ switch ($action) {
         }
         header('Location: index.php?action=plantations#mes-cultures');
         exit;
-
     case 'admin_plantations':
         AuthController::requireRole('admin');
         $filtres = [
@@ -601,8 +600,7 @@ switch ($action) {
         }
         header('Location: index.php?action=diagnostics#mes-diagnostics');
         exit;
-
-    case 'admin_diagnostics':
+        case 'admin_diagnostics':
         AuthController::requireRole('admin');
         $filtres = [
             'statut'    => $_GET['statut'] ?? '',
@@ -690,6 +688,127 @@ switch ($action) {
             $_SESSION[empty($erreurs) ? 'flash_success' : 'flash_error'] = empty($erreurs) ? 'Recommandation supprimée.' : $erreurs['_global'];
         }
         header('Location: ' . $retour);
+        exit;
+
+    case 'ateliers':
+        $themeChoisi = $_GET['theme'] ?? '';
+        $ateliers = $atelierController->ateliers($themeChoisi, true);
+        $agenda = $atelierController->sessions(['statut' => 'confirmee', 'a_venir' => true]);
+        $estAgriculteur = (($_SESSION['role'] ?? '') === 'agriculteur');
+        $mesSessions = $estAgriculteur ? $atelierController->sessions(['animateur' => (int) $_SESSION['user_id']]) : [];
+        require __DIR__ . '/views/front/ateliers.php';
+        break;
+
+    case 'session_form':
+        AuthController::requireRole('agriculteur');
+        $animateurId = (int) $_SESSION['user_id'];
+        $session = isset($_GET['id']) ? $atelierController->session((int) $_GET['id']) : null;
+        if ($session !== null && ($session->getAnimateurId() !== $animateurId || !$session->estModifiableParAnimateur())) {
+            $_SESSION['flash_error'] = 'Cette session ne peut plus être modifiée.';
+            header('Location: index.php?action=ateliers#mes-sessions');
+            exit;
+        }
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['Session expirée, veuillez réessayer.'];
+            } elseif ($session === null) {
+                $erreurs = $atelierController->proposerSession($_POST, $animateurId);
+            } else {
+                $erreurs = $atelierController->modifierSession($session->getId(), $_POST, $animateurId);
+            }
+            if (!$erreurs) {
+                $_SESSION['flash_success'] = 'Votre session a été enregistrée : elle sera publiée après confirmation.';
+                header('Location: index.php?action=ateliers#mes-sessions');
+                exit;
+            }
+        }
+        $ateliers = $atelierController->ateliers('', true);
+        $atelierChoisi = (int) ($_POST['atelier_id'] ?? ($session ? $session->getAtelierId() : ($_GET['atelier'] ?? 0)));
+        require __DIR__ . '/views/front/session_form.php';
+        break;
+
+    case 'session_annuler':
+        AuthController::requireRole('agriculteur');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $atelierController->annulerSession((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id']);
+            $_SESSION[$erreurs ? 'flash_error' : 'flash_success'] = $erreurs ? $erreurs[0] : 'Session annulée.';
+        }
+        header('Location: index.php?action=ateliers#mes-sessions');
+        exit;
+case 'admin_ateliers':
+        AuthController::requireRole('admin');
+        $atelierEdite = isset($_GET['edit']) ? $atelierController->atelier((int) $_GET['edit']) : null;
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['Session expirée, veuillez réessayer.'];
+            } elseif ($atelierEdite === null) {
+                $erreurs = $atelierController->ajouterAtelier($_POST);
+            } else {
+                $erreurs = $atelierController->modifierAtelier($atelierEdite->getId(), $_POST);
+            }
+            if (!$erreurs) {
+                $_SESSION['flash_success'] = $atelierEdite === null ? 'Atelier ajouté au catalogue.' : 'Atelier modifié.';
+                header('Location: index.php?action=admin_ateliers');
+                exit;
+            }
+        }
+        $themeChoisi = $_GET['theme'] ?? '';
+        $ateliers = $atelierController->ateliers($themeChoisi);
+        $pageTitle = 'Ateliers écologiques';
+        $currentPage = 'ateliers';
+        $contentView = __DIR__ . '/views/back/ateliers.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_atelier_supprimer':
+        AuthController::requireRole('admin');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $atelierController->supprimerAtelier((int) ($_POST['id'] ?? 0));
+            $_SESSION[$erreurs ? 'flash_error' : 'flash_success'] = $erreurs ? $erreurs[0] : 'Atelier supprimé.';
+        }
+        header('Location: index.php?action=admin_ateliers');
+        exit;
+
+    case 'admin_sessions':
+        AuthController::requireRole('admin');
+        $sessionEditee = isset($_GET['edit']) ? $atelierController->session((int) $_GET['edit']) : null;
+        $erreurs = [];
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+                $erreurs = ['Session expirée, veuillez réessayer.'];
+            } elseif ($sessionEditee === null) {
+                $erreurs = $atelierController->proposerSession($_POST, (int) ($_POST['animateur_id'] ?? 0), 'confirmee');
+            } else {
+                $erreurs = $atelierController->modifierSession($sessionEditee->getId(), $_POST);
+            }
+            if (!$erreurs) {
+                $_SESSION['flash_success'] = $sessionEditee === null ? 'Session planifiée et confirmée.' : 'Session modifiée.';
+                header('Location: index.php?action=admin_sessions');
+                exit;
+            }
+        }
+        $filtres = [
+            'atelier' => (int) ($_GET['atelier'] ?? 0),
+            'statut'  => $_GET['statut'] ?? '',
+        ];
+        $sessions = $atelierController->sessions($filtres);
+        $ateliers = $atelierController->ateliers();
+        $animateurs = $atelierController->animateurs();
+        $pageTitle = 'Sessions des ateliers';
+        $currentPage = 'ateliers';
+        $contentView = __DIR__ . '/views/back/sessions.php';
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+    case 'admin_session_supprimer':
+        AuthController::requireRole('admin');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {
+            $erreurs = $atelierController->supprimerSession((int) ($_POST['id'] ?? 0));
+            $_SESSION[$erreurs ? 'flash_error' : 'flash_success'] = $erreurs ? $erreurs[0] : 'Session supprimée.';
+        }
+        header('Location: index.php?action=admin_sessions');
         exit;
 
     default:
