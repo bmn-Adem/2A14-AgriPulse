@@ -1,10 +1,9 @@
 <link rel="stylesheet" href="public/assets/css/ateliers.css">
 <?php
 $e = fn($texte) => htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
-$s = $sessionEditee;
+$a = $atelierEdite;
 $valeur = fn($champ, $defaut) => $e($_POST[$champ] ?? $defaut);
-$ouvrirPanneau = $s !== null || !empty($erreurs);
-$couleurs = ['proposee' => 'warning text-dark', 'confirmee' => 'success', 'annulee' => 'secondary'];
+$ouvrirPanneau = $a !== null || !empty($erreurs);
 ?>
 <div class="container-fluid px-4">
     <?php if (!empty($_SESSION['flash_success'])): ?>
@@ -17,69 +16,60 @@ $couleurs = ['proposee' => 'warning text-dark', 'confirmee' => 'success', 'annul
     <?php endif; ?>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <form method="GET" class="d-flex flex-wrap gap-2">
-            <input type="hidden" name="action" value="admin_sessions">
-            <select name="atelier" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
-                <option value="0">Tous les ateliers</option>
-                <?php foreach ($ateliers as $atelier): ?>
-                    <option value="<?= $atelier->getId() ?>" <?= $filtres['atelier'] === $atelier->getId() ? 'selected' : '' ?>><?= $e($atelier->getTitre()) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <select name="statut" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
-                <option value="">Tous les statuts</option>
-                <?php foreach (SessionAtelierModel::STATUTS as $cle => $libelle): ?>
-                    <option value="<?= $cle ?>" <?= $filtres['statut'] === $cle ? 'selected' : '' ?>><?= $libelle ?></option>
-                <?php endforeach; ?>
-            </select>
-        </form>
+        <div class="btn-group flex-wrap">
+            <a href="index.php?action=admin_ateliers" class="btn btn-sm <?= $themeChoisi === '' ? 'btn-dark' : 'btn-outline-dark' ?>">Tous</a>
+            <?php foreach (AtelierEcoModel::THEMES as $cle => $theme): ?>
+                <a href="index.php?action=admin_ateliers&theme=<?= $cle ?>" class="btn btn-sm <?= $themeChoisi === $cle ? 'btn-dark' : 'btn-outline-dark' ?>">
+                    <i class="bi <?= $theme['icone'] ?> me-1"></i><?= $e($theme['libelle']) ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
         <div class="d-flex gap-2">
-            <a href="index.php?action=admin_ateliers" class="btn btn-sm btn-outline-success"><i class="bi bi-grid me-1"></i>Catalogue des ateliers</a>
-            <button class="btn btn-sm btn-agri" data-bs-toggle="offcanvas" data-bs-target="#panneauSession"><i class="bi bi-plus-lg me-1"></i>Planifier une session</button>
+            <a href="index.php?action=admin_sessions" class="btn btn-sm btn-outline-success"><i class="bi bi-calendar-event me-1"></i>Gérer les sessions</a>
+            <button class="btn btn-sm btn-agri" data-bs-toggle="offcanvas" data-bs-target="#panneauAtelier"><i class="bi bi-plus-lg me-1"></i>Nouvel atelier</button>
         </div>
     </div>
 
-    <div class="card card-agri p-3">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr><th>Date</th><th>Atelier</th><th>Animateur</th><th>Horaire</th><th>Lieu</th><th>Places</th><th>Statut</th><th class="text-end">Actions</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($sessions as $session): ?>
-                        <tr class="<?= $session->estPassee() ? 'text-muted' : '' ?>">
-                            <td class="text-nowrap fw-semibold"><?= date('d/m/Y', strtotime($session->getDateSession())) ?></td>
-                            <td><?= $e($session->getAtelierTitre()) ?></td>
-                            <td><?= $e($session->getAnimateurNom()) ?></td>
-                            <td class="text-nowrap"><?= $session->getHeureDebut() ?> – <?= $session->getHeureFin() ?></td>
-                            <td><?= $e($session->getLieu()) ?></td>
-                            <td><?= $session->getPlaces() ?></td>
-                            <td>
-                                <span class="badge bg-<?= $couleurs[$session->getStatut()] ?>"><?= $e($session->getStatutLibelle()) ?></span>
-                                <?php if ($session->estPassee()): ?><span class="badge bg-light text-muted border">Passée</span><?php endif; ?>
-                            </td>
-                            <td class="text-end text-nowrap">
-                                <a href="index.php?action=admin_sessions&edit=<?= $session->getId() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                                <form method="POST" action="index.php?action=admin_session_supprimer" class="d-inline" onsubmit="return confirm('Supprimer cette session ?')">
-                                    <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
-                                    <input type="hidden" name="id" value="<?= $session->getId() ?>">
-                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    <?php if (!$sessions): ?>
-                        <tr><td colspan="8" class="text-center text-muted py-4">Aucune session.</td></tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
+    <div class="row g-4">
+        <?php foreach ($ateliers as $atelier): ?>
+            <div class="col-md-6 col-xl-4">
+                <div class="atelier-tuile theme-<?= $atelier->getTheme() ?> <?= $atelier->isActif() ? '' : 'inactif' ?>">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="atelier-pastille"><i class="bi <?= $atelier->getThemeIcone() ?>"></i></span>
+                        <?php if (!$atelier->isActif()): ?>
+                            <span class="badge bg-secondary">Désactivé</span>
+                        <?php else: ?>
+                            <span class="badge bg-light text-dark border"><?= $e($atelier->getNiveauLibelle()) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <h3 class="h6 fw-bold mb-1"><?= $e($atelier->getTitre()) ?></h3>
+                    <p class="small text-muted mb-3"><?= $e($atelier->getDescription()) ?></p>
+                    <div class="d-flex gap-3 small text-muted mb-3">
+                        <span><i class="bi bi-clock me-1"></i><?= $atelier->getDureeHeures() ?> h</span>
+                        <span><i class="bi bi-people me-1"></i><?= $atelier->getCapaciteMax() ?> max</span>
+                        <span><i class="bi bi-calendar-check me-1"></i><?= $atelier->getNbSessions() ?> à venir</span>
+                    </div>
+                    <div class="d-flex gap-2 mt-auto">
+                        <a href="index.php?action=admin_ateliers&edit=<?= $atelier->getId() ?>" class="btn btn-sm btn-outline-primary flex-grow-1"><i class="bi bi-pencil me-1"></i>Modifier</a>
+                        <form method="POST" action="index.php?action=admin_atelier_supprimer" onsubmit="return confirm('Supprimer cet atelier ?')">
+                            <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+                            <input type="hidden" name="id" value="<?= $atelier->getId() ?>">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+        <?php if (!$ateliers): ?>
+            <div class="col-12 text-muted">Aucun atelier pour ce thème.</div>
+        <?php endif; ?>
     </div>
 </div>
 
-<div class="offcanvas offcanvas-end" tabindex="-1" id="panneauSession" data-ouvrir="<?= $ouvrirPanneau ? '1' : '0' ?>" style="width: 440px;">
+<div class="offcanvas offcanvas-end" tabindex="-1" id="panneauAtelier" data-ouvrir="<?= $ouvrirPanneau ? '1' : '0' ?>" style="width: 440px;">
     <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fw-bold"><?= $s ? 'Modifier la session' : 'Planifier une session' ?></h5>
-        <a href="index.php?action=admin_sessions" class="btn-close"></a>
+        <h5 class="offcanvas-title fw-bold"><?= $a ? 'Modifier l\'atelier' : 'Nouvel atelier' ?></h5>
+        <a href="index.php?action=admin_ateliers" class="btn-close"></a>
     </div>
     <div class="offcanvas-body">
         <?php if (!empty($erreurs)): ?>
@@ -87,66 +77,54 @@ $couleurs = ['proposee' => 'warning text-dark', 'confirmee' => 'success', 'annul
                 <?php foreach ($erreurs as $erreur): ?><div><i class="bi bi-x-circle me-1"></i><?= $e($erreur) ?></div><?php endforeach; ?>
             </div>
         <?php endif; ?>
-        <form method="POST" action="index.php?action=admin_sessions<?= $s ? '&edit=' . $s->getId() : '' ?>" data-validation="session" data-date-initiale="<?= $s ? $s->getDateSession() : '' ?>" novalidate>
+        <form method="POST" action="index.php?action=admin_ateliers<?= $a ? '&edit=' . $a->getId() : '' ?>" data-validation="atelier" novalidate>
             <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
             <div class="mb-3">
-                <label class="form-label fw-semibold">Atelier</label>
-                <?php $atelierForm = (int) ($_POST['atelier_id'] ?? ($s ? $s->getAtelierId() : 0)); ?>
-                <select name="atelier_id" class="form-select">
-                    <option value="">-- Choisir --</option>
-                    <?php foreach ($ateliers as $atelier): ?>
-                        <option value="<?= $atelier->getId() ?>" data-duree="<?= $atelier->getDureeHeures() ?>" data-capacite="<?= $atelier->getCapaciteMax() ?>" data-actif="<?= $atelier->isActif() ? '1' : '0' ?>"
-                            <?= $atelierForm === $atelier->getId() ? 'selected' : '' ?>>
-                            <?= $e($atelier->getTitre()) ?> (<?= $atelier->getDureeHeures() ?> h)<?= $atelier->isActif() ? '' : ' - désactivé' ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label fw-semibold">Animateur</label>
-                <?php if ($s): ?>
-                    <input type="text" class="form-control" value="<?= $e($s->getAnimateurNom()) ?>" disabled>
-                <?php else: ?>
-                    <?php $animateurForm = (int) ($_POST['animateur_id'] ?? 0); ?>
-                    <select name="animateur_id" class="form-select">
-                        <option value="">-- Choisir --</option>
-                        <?php foreach ($animateurs as $animateur): ?>
-                            <option value="<?= $animateur['id'] ?>" <?= $animateurForm === (int) $animateur['id'] ? 'selected' : '' ?>><?= $e($animateur['nom']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                <?php endif; ?>
+                <label class="form-label fw-semibold">Titre</label>
+                <input type="text" name="titre" class="form-control" value="<?= $valeur('titre', $a ? $a->getTitre() : '') ?>">
             </div>
             <div class="row g-2 mb-3">
                 <div class="col-7">
-                    <label class="form-label fw-semibold">Date</label>
-                    <input type="date" name="date_session" class="form-control" value="<?= $valeur('date_session', $s ? $s->getDateSession() : '') ?>">
-                </div>
-                <div class="col-5">
-                    <label class="form-label fw-semibold">Début</label>
-                    <input type="time" name="heure_debut" class="form-control" value="<?= $valeur('heure_debut', $s ? $s->getHeureDebut() : '') ?>">
-                </div>
-            </div>
-            <div class="fin-calculee mb-3">Fin prévue : <strong id="heure-fin">—</strong></div>
-            <div class="mb-3">
-                <label class="form-label fw-semibold">Lieu</label>
-                <input type="text" name="lieu" class="form-control" value="<?= $valeur('lieu', $s ? $s->getLieu() : '') ?>" placeholder="Ex : Ferme Mansouri, Béja">
-            </div>
-            <div class="mb-3">
-                <label class="form-label fw-semibold">Places <span class="text-muted fw-normal small" id="places-max"></span></label>
-                <input type="number" name="places" class="form-control" value="<?= $valeur('places', $s ? $s->getPlaces() : '') ?>">
-            </div>
-            <?php if ($s): ?>
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Statut</label>
-                    <?php $statutForm = $_POST['statut'] ?? $s->getStatut(); ?>
-                    <select name="statut" class="form-select">
-                        <?php foreach (SessionAtelierModel::STATUTS as $cle => $libelle): ?>
-                            <option value="<?= $cle ?>" <?= $statutForm === $cle ? 'selected' : '' ?>><?= $libelle ?></option>
+                    <label class="form-label fw-semibold">Thème</label>
+                    <?php $themeForm = $_POST['theme'] ?? ($a ? $a->getTheme() : ''); ?>
+                    <select name="theme" class="form-select">
+                        <option value="">-- Choisir --</option>
+                        <?php foreach (AtelierEcoModel::THEMES as $cle => $theme): ?>
+                            <option value="<?= $cle ?>" <?= $themeForm === $cle ? 'selected' : '' ?>><?= $e($theme['libelle']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-            <?php endif; ?>
-            <button type="submit" class="btn btn-agri w-100 mt-2"><?= $s ? 'Enregistrer' : 'Planifier la session' ?></button>
+                <div class="col-5">
+                    <label class="form-label fw-semibold">Niveau</label>
+                    <?php $niveauForm = $_POST['niveau'] ?? ($a ? $a->getNiveau() : ''); ?>
+                    <select name="niveau" class="form-select">
+                        <option value="">-- Choisir --</option>
+                        <?php foreach (AtelierEcoModel::NIVEAUX as $cle => $libelle): ?>
+                            <option value="<?= $cle ?>" <?= $niveauForm === $cle ? 'selected' : '' ?>><?= $libelle ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Durée (heures)</label>
+                    <input type="number" name="duree_heures" class="form-control" value="<?= $valeur('duree_heures', $a ? $a->getDureeHeures() : '') ?>">
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold">Capacité max</label>
+                    <input type="number" name="capacite_max" class="form-control" value="<?= $valeur('capacite_max', $a ? $a->getCapaciteMax() : '') ?>">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Description</label>
+                <textarea name="description" rows="4" class="form-control"><?= $valeur('description', $a ? $a->getDescription() : '') ?></textarea>
+            </div>
+            <?php $actifForm = $_SERVER['REQUEST_METHOD'] === 'POST' ? isset($_POST['actif']) : ($a ? $a->isActif() : true); ?>
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" name="actif" id="actif" <?= $actifForm ? 'checked' : '' ?>>
+                <label class="form-check-label" for="actif">Atelier actif (de nouvelles sessions peuvent être planifiées)</label>
+            </div>
+            <button type="submit" class="btn btn-agri w-100"><?= $a ? 'Enregistrer' : 'Ajouter l\'atelier' ?></button>
         </form>
     </div>
 </div>
