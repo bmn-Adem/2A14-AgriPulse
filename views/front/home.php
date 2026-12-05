@@ -44,6 +44,9 @@ $modules = [
                             <a href="index.php?action=login" class="btn btn-glass btn-lg">
                                 <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
                             </a>
+                            <button type="button" class="btn btn-video-hero btn-lg" data-bs-toggle="modal" data-bs-target="#modalVideo">
+                                <span class="play-mini"><i class="bi bi-play-fill"></i></span>Voir la vidéo
+                            </button>
                         </div>
                     <?php else: ?>
                         <div class="hero-card d-inline-flex align-items-center gap-3 mb-5">
@@ -52,6 +55,11 @@ $modules = [
                                 Bienvenue <strong><?= htmlspecialchars(($_SESSION['prenom'] ?? '') . ' ' . ($_SESSION['nom'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong><br>
                                 <span class="small opacity-75">Espace <?= htmlspecialchars($_SESSION['role_libelle'] ?? $_SESSION['role'], ENT_QUOTES, 'UTF-8') ?> actif</span>
                             </div>
+                        </div>
+                        <div class="mb-5">
+                            <button type="button" class="btn btn-video-hero btn-lg" data-bs-toggle="modal" data-bs-target="#modalVideo">
+                                <span class="play-mini"><i class="bi bi-play-fill"></i></span>Voir la vidéo
+                            </button>
                         </div>
                     <?php endif; ?>
 
@@ -83,6 +91,39 @@ $modules = [
         <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,48 C240,90 480,0 720,30 C960,60 1200,80 1440,40 L1440,80 L0,80 Z" fill="#F7F5EE"/>
         </svg>
+    </section>
+
+    <section class="section section-video" id="video">
+        <div class="container">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-5 reveal">
+                    <div class="section-kicker mb-2">AgriPulse en action</div>
+                    <h2 class="section-title mb-3">Une journée avec Ahmed, agriculteur tunisien</h2>
+                    <p class="text-muted mb-4">
+                        Du diagnostic de son sol jusqu'à la récolte, Ahmed pilote toute sa ferme depuis son téléphone,
+                        dans ses champs comme chez lui.
+                    </p>
+                    <ul class="video-etapes mb-4">
+                        <li><i class="bi bi-moisture"></i>Il analyse son sol et reçoit des conseils</li>
+                        <li><i class="bi bi-flower1"></i>Il planifie ses semis selon la saison</li>
+                        <li><i class="bi bi-truck"></i>Il réserve un tracteur en quelques clics</li>
+                        <li><i class="bi bi-basket2"></i>Il connaît le rendement réel de sa récolte</li>
+                        <li><i class="bi bi-people"></i>Il partage son savoir en atelier</li>
+                    </ul>
+                    <button type="button" class="btn btn-eco btn-lg" data-bs-toggle="modal" data-bs-target="#modalVideo">
+                        <i class="bi bi-play-circle-fill me-2"></i>Regarder avec le son
+                    </button>
+                </div>
+                <div class="col-lg-7 reveal">
+                    <button type="button" class="video-apercu" data-bs-toggle="modal" data-bs-target="#modalVideo" aria-label="Ouvrir la vidéo de présentation d'AgriPulse">
+                        <img src="public/assets/video/agripulse-poster.jpg" alt="Ahmed pèse sa récolte de blé dans son champ" loading="lazy" width="1280" height="720">
+                        <span class="video-voile"></span>
+                        <span class="video-play"><i class="bi bi-play-fill"></i></span>
+                        <span class="video-badge"><i class="bi bi-volume-up-fill me-1"></i>1 min · avec le son</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- ===================== MODULES ===================== -->
@@ -197,6 +238,28 @@ $modules = [
         </div>
     </section>
 </main>
+
+<div class="modal fade modal-video" id="modalVideo" tabindex="-1" aria-labelledby="modalVideoTitre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="modalVideoTitre"><i class="bi bi-play-circle-fill me-2"></i>AgriPulse — une journée avec Ahmed</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="ratio ratio-16x9">
+                    <video id="videoComplete" controls playsinline preload="none" poster="public/assets/video/agripulse-poster.jpg">
+                        <source src="public/assets/video/agripulse-demo.mp4" type="video/mp4">
+                        Votre navigateur ne peut pas lire cette vidéo.
+                    </video>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="public/assets/css/accueil-video.css">
+<script src="public/assets/js/accueil-video.js"></script>
 <?php
 require __DIR__ . '/../includes/footer.php';
 require __DIR__ . '/../includes/scripts.php';
