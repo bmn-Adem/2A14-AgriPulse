@@ -158,6 +158,12 @@ $badgeQualite = ['premium' => 'bg-warning text-dark', 'standard' => 'bg-success'
                         </div>
                         <span class="badge <?= $badgeStatut[$s->getStatut()] ?>"><?= $e($s->getStatutLibelle()) ?></span>
                     </div>
+                    <?php if ($s->estObjectifAtteint()): ?>
+                        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle mb-2"><i class="bi bi-trophy-fill me-1"></i>Objectif atteint</span>
+                    <?php endif; ?>
+                    <?php $jours = $s->getJoursRestants(); if ($jours !== null): ?>
+                        <div class="small fw-semibold <?= $jours <= 15 ? 'text-danger' : 'text-success' ?> mb-2"><i class="bi bi-hourglass-split me-1"></i><?= $jours === 0 ? 'Dernier jour de la saison' : 'Encore ' . $jours . ' jour(s) pour récolter' ?></div>
+                    <?php endif; ?>
                     <div class="small mb-2"><i class="bi bi-calendar3 me-1"></i><?= date('d/m/Y', strtotime($s->getDateDebut())) ?> → <?= date('d/m/Y', strtotime($s->getDateFin())) ?></div>
                     <div class="d-flex justify-content-between small mb-1">
                         <span><?= number_format($s->getTotalTonnes(), 1, ',', ' ') ?> t / <?= number_format($s->getObjectifTonnes(), 0, ',', ' ') ?> t</span>
