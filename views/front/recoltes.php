@@ -71,6 +71,12 @@ $badgeQualite = ['premium' => 'bg-warning text-dark', 'standard' => 'bg-success'
                         <div class="progress" style="height: 8px;">
                             <div class="progress-bar <?= $taux >= 100 ? 'bg-success' : 'bg-warning' ?>" style="width: <?= min(100, $taux) ?>%"></div>
                         </div>
+                        <?php if ($s->estObjectifAtteint()): ?>
+                            <div class="small fw-semibold text-success mt-2"><i class="bi bi-trophy-fill me-1"></i>Objectif atteint</div>
+                        <?php endif; ?>
+                        <?php $jours = $s->getJoursRestants(); if ($jours !== null): ?>
+                            <div class="small fw-semibold <?= $jours <= 15 ? 'text-danger' : 'text-success' ?> mt-2"><i class="bi bi-hourglass-split me-1"></i><?= $jours === 0 ? 'Dernier jour de la saison' : 'Encore ' . $jours . ' jour(s) pour récolter' ?></div>
+                        <?php endif; ?>
                     </a>
                 </div>
             <?php endforeach; ?>

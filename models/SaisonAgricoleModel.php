@@ -90,6 +90,24 @@ class SaisonAgricoleModel
         return (int) round($this->getTotalTonnes() * 100 / $this->objectifTonnes);
     }
 
+    public function estObjectifAtteint(): bool
+    {
+        return $this->objectifTonnes > 0 && $this->getTauxRealisation() >= 100;
+    }
+
+    public function getJoursRestants(): ?int
+    {
+        if (!$this->estOuverte()) {
+            return null;
+        }
+        $aujourdhui = new DateTime('today');
+        $fin = new DateTime($this->dateFin);
+        if ($fin < $aujourdhui) {
+            return 0;
+        }
+        return (int) $aujourdhui->diff($fin)->days;
+    }
+
     public static function fromArray(array $data): self
     {
         $saison = new self();
