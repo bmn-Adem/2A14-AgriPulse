@@ -130,6 +130,16 @@ class PlantationModel
         return (int) $aujourdhui->diff($recolte)->format('%r%a');
     }
 
+    public function estEnRetard(): bool
+    {
+        return $this->estActive() && $this->getJoursRestants() < 0;
+    }
+
+    public function getJoursRetard(): int
+    {
+        return $this->estEnRetard() ? abs($this->getJoursRestants()) : 0;
+    }
+
     public static function transitionAutorisee(string $ancien, string $nouveau): bool
     {
         if ($ancien === $nouveau) {

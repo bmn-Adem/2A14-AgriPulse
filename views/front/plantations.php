@@ -51,7 +51,12 @@ $moisCourant = (int) date('n');
                                     <div class="fw-bold"><?= $h($p->getVarieteNom()) ?></div>
                                     <div class="small text-muted"><i class="bi bi-geo me-1"></i><?= $h($p->getParcelle()) ?> · <?= number_format($p->getSuperficieHa(), 2, ',', ' ') ?> ha</div>
                                 </div>
-                                <span class="badge bg-<?= $couleurStatut[$p->getStatut()] ?>"><?= $h($p->getStatutLibelle()) ?></span>
+                                <div class="text-end">
+                                    <span class="badge bg-<?= $couleurStatut[$p->getStatut()] ?>"><?= $h($p->getStatutLibelle()) ?></span>
+                                    <?php if ($p->estEnRetard()): ?>
+                                        <div><span class="badge bg-danger mt-1"><i class="bi bi-exclamation-triangle me-1"></i>En retard de <?= $p->getJoursRetard() ?> j</span></div>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                             <div class="cycle">
                                 <div class="cycle-bar"><span style="width: <?= $av ?>%"></span></div>
