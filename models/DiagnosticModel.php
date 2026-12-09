@@ -204,6 +204,35 @@ class DiagnosticModel
         return 'Correct';
     }
 
+    public function getScoreFertilite(): int
+    {
+        $score = 0;
+        if ($this->ph >= 6 && $this->ph <= 7.5) {
+            $score += 40;
+        } elseif ($this->ph >= 5.5 && $this->ph <= 8) {
+            $score += 20;
+        }
+        if ($this->humidite >= 20 && $this->humidite <= 80) {
+            $score += 30;
+        } elseif ($this->humidite >= 10 && $this->humidite <= 90) {
+            $score += 15;
+        }
+        $score += 30 - 10 * count($this->getCarences());
+        return max(0, min(100, $score));
+    }
+
+    public function getNiveauFertilite(): string
+    {
+        $score = $this->getScoreFertilite();
+        if ($score >= 75) {
+            return 'Bonne';
+        }
+        if ($score >= 45) {
+            return 'Moyenne';
+        }
+        return 'Faible';
+    }
+
     public function getCarences(): array
     {
         $carences = [];

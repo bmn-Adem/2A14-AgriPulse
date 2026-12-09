@@ -6,6 +6,11 @@ $nutriments = [
     'K' => [$d->getPotassium(), 100, 300],
 ];
 ?>
+<?php $couleursFertilite = ['Bonne' => 'success', 'Moyenne' => 'warning', 'Faible' => 'danger']; ?>
+<div class="d-flex align-items-center justify-content-between mb-2 small">
+    <span class="fw-semibold"><i class="bi bi-speedometer2 me-1"></i>Fertilité du sol</span>
+    <span class="badge bg-<?= $couleursFertilite[$d->getNiveauFertilite()] ?>"><?= $d->getScoreFertilite() ?>/100 · <?= $d->getNiveauFertilite() ?></span>
+</div>
 <div class="mesure">
     <div class="d-flex justify-content-between small"><span class="fw-semibold">pH <?= $d->getPh() ?></span><span><?= $d->getEtatPh() ?></span></div>
     <div class="ph-echelle"><span class="ph-curseur" style="left: <?= $positionPh ?>%;"></span></div>
