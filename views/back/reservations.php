@@ -132,7 +132,14 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
                                         <div class="text-muted"><?= $reservation->getNbJours() ?> jour(s)</div>
                                     </td>
                                     <td class="fw-semibold"><?= number_format($reservation->getPrixTotal(), 2, ',', ' ') ?> DT</td>
-                                    <td><span class="badge bg-<?= $couleurs[$reservation->getStatut()] ?>"><?= $e($reservation->getStatutLibelle()) ?></span></td>
+                                    <td>
+                                        <span class="badge bg-<?= $couleurs[$reservation->getStatut()] ?>"><?= $e($reservation->getStatutLibelle()) ?></span>
+                                        <?php if ($reservation->estEnCours()): ?>
+                                            <span class="badge bg-info text-dark"><i class="bi bi-truck me-1"></i>En cours</span>
+                                        <?php elseif ($reservation->getStatut() === 'confirmee' && $reservation->getJoursAvantDebut() > 0): ?>
+                                            <div class="small text-muted">Dans <?= $reservation->getJoursAvantDebut() ?> jour(s)</div>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="text-end text-nowrap">
                                         <a href="index.php?action=admin_reservations&edit=<?= $reservation->getId() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                                         <form method="POST" action="index.php?action=admin_reservation_supprimer" class="d-inline" onsubmit="return confirm('Supprimer cette réservation ?')">
@@ -154,6 +161,3 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
     </div>
 </div>
 <script src="public/assets/js/materiels.js"></script>
-
-
-

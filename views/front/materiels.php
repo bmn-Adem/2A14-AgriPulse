@@ -88,7 +88,14 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
                                         <td class="fw-semibold"><?= $e($reservation->getMaterielNom()) ?></td>
                                         <td class="small"><?= date('d/m/Y', strtotime($reservation->getDateDebut())) ?> → <?= date('d/m/Y', strtotime($reservation->getDateFin())) ?> (<?= $reservation->getNbJours() ?> j)</td>
                                         <td class="fw-semibold"><?= number_format($reservation->getPrixTotal(), 2, ',', ' ') ?> DT</td>
-                                        <td><span class="badge bg-<?= $couleurs[$reservation->getStatut()] ?>"><?= $e($reservation->getStatutLibelle()) ?></span></td>
+                                        <td>
+                                            <span class="badge bg-<?= $couleurs[$reservation->getStatut()] ?>"><?= $e($reservation->getStatutLibelle()) ?></span>
+                                            <?php if ($reservation->estEnCours()): ?>
+                                                <span class="badge bg-info text-dark"><i class="bi bi-truck me-1"></i>En cours</span>
+                                            <?php elseif ($reservation->getStatut() === 'confirmee' && $reservation->getJoursAvantDebut() > 0): ?>
+                                                <div class="small text-muted">Dans <?= $reservation->getJoursAvantDebut() ?> jour(s)</div>
+                                            <?php endif; ?>
+                                        </td>
                                         <td class="text-end text-nowrap">
                                             <?php if ($reservation->estModifiable()): ?>
                                                 <a href="index.php?action=reservation_form&id=<?= $reservation->getId() ?>" class="btn btn-sm btn-outline-success">Modifier</a>
@@ -120,6 +127,4 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
 require __DIR__ . '/../includes/footer.php';
 require __DIR__ . '/../includes/scripts.php';
 ?>
-
-
 
