@@ -60,7 +60,12 @@ $couleurStatut = ['semee' => 'secondary', 'en_croissance' => 'success', 'prete' 
                             <div class="progress" style="height: 6px;"><div class="progress-bar bg-<?= $couleurStatut[$p->getStatut()] ?>" style="width: <?= $av ?>%"></div></div>
                             <div class="small text-muted"><?= $av ?> % du cycle</div>
                         </td>
-                        <td><span class="badge bg-<?= $couleurStatut[$p->getStatut()] ?>"><?= $h($p->getStatutLibelle()) ?></span></td>
+                        <td>
+                            <span class="badge bg-<?= $couleurStatut[$p->getStatut()] ?>"><?= $h($p->getStatutLibelle()) ?></span>
+                            <?php if ($p->estEnRetard()): ?>
+                                <div><span class="badge bg-danger mt-1"><i class="bi bi-exclamation-triangle me-1"></i>Retard <?= $p->getJoursRetard() ?> j</span></div>
+                            <?php endif; ?>
+                        </td>
                         <td><?= $p->getModeCulture() === 'bio' ? '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-leaf"></i> Bio</span>' : '<span class="small text-muted">Conventionnel</span>' ?></td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-primary" href="index.php?action=admin_plantation_form&id=<?= $p->getId() ?>"><i class="bi bi-pencil"></i></a>
