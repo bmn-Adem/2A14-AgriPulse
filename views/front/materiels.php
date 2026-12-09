@@ -1,8 +1,8 @@
 <?php
 $pageTitle = 'Équipements partagés — AgriPulse';
-require _DIR_ . '/../includes/head.php';
-require _DIR_ . '/../includes/spinner.php';
-require _DIR_ . '/../includes/navbar.php';
+require __DIR__ . '/../includes/head.php';
+require __DIR__ . '/../includes/spinner.php';
+require __DIR__ . '/../includes/navbar.php';
 
 $e = fn($texte) => htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
 $icones = ['tracteur' => 'bi-truck-front', 'irrigation' => 'bi-droplet', 'recolte' => 'bi-basket', 'outillage' => 'bi-tools', 'transport' => 'bi-truck'];
@@ -124,7 +124,7 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
     </div>
 </main>
 <?php
-require _DIR_ . '/../includes/footer.php';
-require _DIR_ . '/../includes/scripts.php';
+require __DIR__ . '/../includes/footer.php';
+require __DIR__ . '/../includes/scripts.php';
 ?>
 
