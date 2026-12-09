@@ -71,7 +71,7 @@ $couleurs = ['proposee' => 'warning text-dark', 'confirmee' => 'success', 'annul
                                 <span class="mois"><?= $mois[date('m', strtotime($session->getDateSession()))] ?></span>
                             </div>
                             <div>
-                                <div class="fw-semibold"><?= $e($session->getAtelierTitre()) ?></div>
+                                <div class="fw-semibold"><?= $e($session->getAtelierTitre()) ?> <span class="badge <?= $session->getJoursAvant() !== null && $session->getJoursAvant() <= 7 ? 'bg-warning text-dark' : 'bg-success-subtle text-success' ?> ms-1"><i class="bi bi-hourglass-split me-1"></i><?= $session->getCompteARebours() ?></span></div>
                                 <div class="small text-muted"><i class="bi bi-clock me-1"></i><?= $session->getHeureDebut() ?> – <?= $session->getHeureFin() ?> · <i class="bi bi-geo-alt me-1"></i><?= $e($session->getLieu()) ?></div>
                                 <div class="small text-muted"><i class="bi bi-person me-1"></i><?= $e($session->getAnimateurNom()) ?> · <?= $session->getPlaces() ?> places</div>
                             </div>
