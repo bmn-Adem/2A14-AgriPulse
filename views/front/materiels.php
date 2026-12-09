@@ -1,8 +1,8 @@
 <?php
 $pageTitle = 'Équipements partagés — AgriPulse';
-require __DIR__ . '/../includes/head.php';
-require __DIR__ . '/../includes/spinner.php';
-require __DIR__ . '/../includes/navbar.php';
+require _DIR_ . '/../includes/head.php';
+require _DIR_ . '/../includes/spinner.php';
+require _DIR_ . '/../includes/navbar.php';
 
 $e = fn($texte) => htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
 $icones = ['tracteur' => 'bi-truck-front', 'irrigation' => 'bi-droplet', 'recolte' => 'bi-basket', 'outillage' => 'bi-tools', 'transport' => 'bi-truck'];
@@ -88,7 +88,14 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
                                         <td class="fw-semibold"><?= $e($reservation->getMaterielNom()) ?></td>
                                         <td class="small"><?= date('d/m/Y', strtotime($reservation->getDateDebut())) ?> → <?= date('d/m/Y', strtotime($reservation->getDateFin())) ?> (<?= $reservation->getNbJours() ?> j)</td>
                                         <td class="fw-semibold"><?= number_format($reservation->getPrixTotal(), 2, ',', ' ') ?> DT</td>
-                                        <td><span class="badge bg-<?= $couleurs[$reservation->getStatut()] ?>"><?= $e($reservation->getStatutLibelle()) ?></span></td>
+                                        <td>
+                                            <span class="badge bg-<?= $couleurs[$reservation->getStatut()] ?>"><?= $e($reservation->getStatutLibelle()) ?></span>
+                                            <?php if ($reservation->estEnCours()): ?>
+                                                <span class="badge bg-info text-dark"><i class="bi bi-truck me-1"></i>En cours</span>
+                                            <?php elseif ($reservation->getStatut() === 'confirmee' && $reservation->getJoursAvantDebut() > 0): ?>
+                                                <div class="small text-muted">Dans <?= $reservation->getJoursAvantDebut() ?> jour(s)</div>
+                                            <?php endif; ?>
+                                        </td>
                                         <td class="text-end text-nowrap">
                                             <?php if ($reservation->estModifiable()): ?>
                                                 <a href="index.php?action=reservation_form&id=<?= $reservation->getId() ?>" class="btn btn-sm btn-outline-success">Modifier</a>
@@ -117,9 +124,7 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
     </div>
 </main>
 <?php
-require __DIR__ . '/../includes/footer.php';
-require __DIR__ . '/../includes/scripts.php';
+require _DIR_ . '/../includes/footer.php';
+require _DIR_ . '/../includes/scripts.php';
 ?>
-
-
 

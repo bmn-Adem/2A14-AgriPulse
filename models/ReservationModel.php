@@ -142,6 +142,19 @@ class ReservationModel
         return $this->statut === 'en_attente';
     }
 
+    public function estEnCours(): bool
+    {
+        $aujourdhui = date('Y-m-d');
+        return $this->statut === 'confirmee' && $this->dateDebut <= $aujourdhui && $this->dateFin >= $aujourdhui;
+    }
+
+    public function getJoursAvantDebut(): int
+    {
+        $aujourdhui = new DateTime('today');
+        $debut = new DateTime($this->dateDebut);
+        return (int) $aujourdhui->diff($debut)->format('%r%a');
+    }
+
     public static function calculerNbJours(string $dateDebut, string $dateFin): int
     {
         $debut = new DateTime($dateDebut);
