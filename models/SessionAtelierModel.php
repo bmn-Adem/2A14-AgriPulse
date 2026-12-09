@@ -182,6 +182,31 @@ class SessionAtelierModel
         return $this->dateSession < date('Y-m-d');
     }
 
+    public function getJoursAvant(): ?int
+    {
+        if ($this->estPassee()) {
+            return null;
+        }
+        $aujourdhui = new DateTime('today');
+        $session = new DateTime($this->dateSession);
+        return (int) $aujourdhui->diff($session)->days;
+    }
+
+    public function getCompteARebours(): string
+    {
+        $jours = $this->getJoursAvant();
+        if ($jours === null) {
+            return 'Passée';
+        }
+        if ($jours === 0) {
+            return "Aujourd'hui";
+        }
+        if ($jours === 1) {
+            return 'Demain';
+        }
+        return 'Dans ' . $jours . ' jours';
+    }
+
     public function estModifiableParAnimateur(): bool
     {
         return $this->statut === 'proposee' && !$this->estPassee();

@@ -55,7 +55,11 @@ $couleurs = ['proposee' => 'warning text-dark', 'confirmee' => 'success', 'annul
                             <td><?= $session->getPlaces() ?></td>
                             <td>
                                 <span class="badge bg-<?= $couleurs[$session->getStatut()] ?>"><?= $e($session->getStatutLibelle()) ?></span>
-                                <?php if ($session->estPassee()): ?><span class="badge bg-light text-muted border">Passée</span><?php endif; ?>
+                                <?php if ($session->estPassee()): ?>
+                                    <span class="badge bg-light text-muted border">Passée</span>
+                                <?php else: ?>
+                                    <div class="small text-muted mt-1"><i class="bi bi-hourglass-split me-1"></i><?= $session->getCompteARebours() ?></div>
+                                <?php endif; ?>
                             </td>
                             <td class="text-end text-nowrap">
                                 <a href="index.php?action=admin_sessions&edit=<?= $session->getId() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
