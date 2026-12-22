@@ -31,7 +31,12 @@ $moisCourant = (int) date('n');
                     <div class="section-kicker mb-1">Espace agriculteur</div>
                     <h2 class="section-title h3 mb-0">Mon calendrier de cultures</h2>
                 </div>
-                <a href="index.php?action=plantation_form" class="btn btn-eco"><i class="bi bi-plus-lg me-1"></i>Nouvelle plantation</a>
+                <div class="d-flex flex-wrap gap-2">
+                    <?php if ($mesPlantations): ?>
+                        <a href="index.php?action=plantations_ics" class="btn btn-outline-success"><i class="bi bi-calendar-plus me-1"></i>Ajouter à mon agenda (.ics)</a>
+                    <?php endif; ?>
+                    <a href="index.php?action=plantation_form" class="btn btn-eco"><i class="bi bi-plus-lg me-1"></i>Nouvelle plantation</a>
+                </div>
             </div>
             <div class="pipeline mb-4">
                 <?php foreach (PlantationModel::STATUTS as $cle => $libelle): ?>

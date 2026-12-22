@@ -26,6 +26,21 @@ $couleurStatut = ['semee' => 'secondary', 'en_croissance' => 'success', 'prete' 
         <?php endforeach; ?>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-lg-5">
+            <div class="card card-agri p-3 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-pie-chart me-2 text-success"></i>Surface en culture par famille (ha)</h2>
+                <div style="position: relative; height: 260px;"><canvas id="graphe-familles"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card card-agri p-3 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-calendar-week me-2 text-warning"></i>Récoltes prévues sur les 6 prochains mois</h2>
+                <div style="position: relative; height: 260px;"><canvas id="graphe-mois"></canvas></div>
+            </div>
+        </div>
+    </div>
+
     <form method="GET" class="row g-2 align-items-end mb-3">
         <input type="hidden" name="action" value="admin_plantations">
         <div class="col-md-4"><input type="text" class="form-control" name="parcelle" placeholder="Rechercher une parcelle..." value="<?= $h($filtres['parcelle']) ?>"></div>
@@ -86,3 +101,6 @@ $couleurStatut = ['semee' => 'secondary', 'en_croissance' => 'success', 'prete' 
     </div>
 </div>
 <link rel="stylesheet" href="public/assets/css/plantations.css">
+<script>window.AP_GRAPHIQUES_PLANTATIONS = <?= json_encode($graphiques, JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="public/assets/js/plantations-stats.js"></script>

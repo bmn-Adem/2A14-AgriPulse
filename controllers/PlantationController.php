@@ -211,6 +211,66 @@ class PlantationController
         return $liste;
     }
 
+    public function superficieParFamille(): array
+    {
+        $stmt = $this->db->query(
+            "SELECT v.famille, COUNT(p.id) AS nb, COALESCE(SUM(p.superficie_ha), 0) AS hectares
+             FROM plantations p
+             JOIN varietes_cultures v ON v.id = p.variete_id
+             WHERE p.statut IN ('semee', 'en_croissance', 'prete')
+             GROUP BY v.famille
+             ORDER BY hectares DESC"
+        );
+        return $stmt->fetchAll();
+    }
+
+    public function recoltesPrevuesParMois(): array
+    {
+        $stmt = $this->db->query(
+            "SELECT DATE_FORMAT(date_recolte_prevue, '%Y-%m') AS mois, COUNT(*) AS nb, SUM(superficie_ha) AS hectares
+             FROM plantations
+             WHERE statut IN ('semee', 'en_croissance', 'prete')
+               AND date_recolte_prevue BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 6 MONTH)
+             GROUP BY mois
+             ORDER BY mois"
+        );
+        return $stmt->fetchAll();
+    }
+
+    public function genererCalendrierIcs(int $agriculteurId): string
+    {
+        $echapper = static fn(string $texte): string => str_replace(["\\", ';', ',', "\n"], ["\\\\", '\\;', '\\,', '\\n'], $texte);
+        $lignes = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//AgriPulse//Calendrier des cultures//FR',
+            'CALSCALE:GREGORIAN',
+            'X-WR-CALNAME:AgriPulse - Mes récoltes prévues',
+        ];
+        foreach ($this->listerPlantations(['agriculteur' => $agriculteurId]) as $p) {
+            if (!$p->estActive()) {
+                continue;
+            }
+            $jour = date('Ymd', strtotime($p->getDateRecoltePrevue()));
+            $lendemain = date('Ymd', strtotime($p->getDateRecoltePrevue() . ' +1 day'));
+            $lignes[] = 'BEGIN:VEVENT';
+            $lignes[] = 'UID:plantation-' . $p->getId() . '@agripulse';
+            $lignes[] = 'DTSTAMP:' . gmdate('Ymd\THis\Z');
+            $lignes[] = 'DTSTART;VALUE=DATE:' . $jour;
+            $lignes[] = 'DTEND;VALUE=DATE:' . $lendemain;
+            $lignes[] = 'SUMMARY:' . $echapper('Récolte : ' . $p->getVarieteNom() . ' (' . $p->getParcelle() . ')');
+            $lignes[] = 'DESCRIPTION:' . $echapper('Semis le ' . date('d/m/Y', strtotime($p->getDateSemis())) . ' · ' . number_format($p->getSuperficieHa(), 2, ',', ' ') . ' ha · ' . $p->getAvancement() . ' % du cycle');
+            $lignes[] = 'BEGIN:VALARM';
+            $lignes[] = 'TRIGGER:-P3D';
+            $lignes[] = 'ACTION:DISPLAY';
+            $lignes[] = 'DESCRIPTION:' . $echapper('Récolte dans 3 jours : ' . $p->getVarieteNom());
+            $lignes[] = 'END:VALARM';
+            $lignes[] = 'END:VEVENT';
+        }
+        $lignes[] = 'END:VCALENDAR';
+        return implode("\r\n", $lignes) . "\r\n";
+    }
+
     public function trouverPlantation(int $id): ?PlantationModel
     {
         $stmt = $this->db->prepare(
