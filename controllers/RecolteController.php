@@ -484,6 +484,77 @@ class RecolteController
         ];
     }
 
+    public function getProductionParSaison(): array
+    {
+        $stmt = $this->pdo->query(
+            'SELECT s.nom, s.objectif_tonnes, COALESCE(SUM(r.quantite_kg), 0) / 1000 AS production
+             FROM saisons_agricoles s
+             LEFT JOIN recoltes r ON r.saison_id = s.id
+             GROUP BY s.id, s.nom, s.objectif_tonnes, s.date_debut
+             ORDER BY s.date_debut'
+        );
+        return $stmt->fetchAll();
+    }
+
+    public function getRepartitionQualite(): array
+    {
+        $stmt = $this->pdo->query(
+            'SELECT qualite, COUNT(*) AS nb, SUM(quantite_kg) / 1000 AS tonnes
+             FROM recoltes
+             GROUP BY qualite'
+        );
+        return $stmt->fetchAll();
+    }
+
+    public function getRendementParProduit(): array
+    {
+        $stmt = $this->pdo->query(
+            'SELECT produit, COUNT(*) AS nb, SUM(quantite_kg) / 1000 / NULLIF(SUM(superficie_ha), 0) AS rendement
+             FROM recoltes
+             GROUP BY produit
+             ORDER BY rendement DESC
+             LIMIT 8'
+        );
+        return $stmt->fetchAll();
+    }
+
+    public function getProductionMensuelle(): array
+    {
+        $stmt = $this->pdo->query(
+            "SELECT DATE_FORMAT(date_recolte, '%Y-%m') AS mois, SUM(quantite_kg) / 1000 AS tonnes
+             FROM recoltes
+             WHERE date_recolte >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+             GROUP BY mois
+             ORDER BY mois"
+        );
+        return $stmt->fetchAll();
+    }
+
+    public function exporterCsv(int $saisonId = 0, string $qualite = '', string $search = ''): void
+    {
+        $recoltes = $this->getAllRecoltes($saisonId, $qualite, $search);
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="recoltes_' . date('Y-m-d') . '.csv"');
+        $sortie = fopen('php://output', 'w');
+        fwrite($sortie, "\xEF\xBB\xBF");
+        fputcsv($sortie, ['ID', 'Saison', 'Agriculteur', 'Produit', 'Parcelle', 'Date', 'Quantité (kg)', 'Superficie (ha)', 'Rendement (t/ha)', 'Qualité'], ';', '"', '');
+        foreach ($recoltes as $r) {
+            fputcsv($sortie, [
+                $r->getId(),
+                $r->getSaisonNom(),
+                $r->getAgriculteurNom(),
+                $r->getProduit(),
+                $r->getParcelle(),
+                date('d/m/Y', strtotime($r->getDateRecolte())),
+                number_format($r->getQuantiteKg(), 2, ',', ''),
+                number_format($r->getSuperficieHa(), 2, ',', ''),
+                number_format($r->getRendement(), 2, ',', ''),
+                $r->getQualiteLibelle(),
+            ], ';', '"', '');
+        }
+        fclose($sortie);
+    }
+
     private function estDateValide(string $date): bool
     {
         $d = DateTime::createFromFormat('Y-m-d', $date);

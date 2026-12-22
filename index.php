@@ -268,7 +268,7 @@ switch ($action) {
         // ----- Back-Office -----
     case 'admin_recoltes':
         AuthController::requireRole('admin');
-        $onglet = ($_GET['onglet'] ?? 'recoltes') === 'saisons' ? 'saisons' : 'recoltes';
+        $onglet = in_array($_GET['onglet'] ?? '', ['saisons', 'stats'], true) ? $_GET['onglet'] : 'recoltes';
         $filtreSaison = (int) ($_GET['saison'] ?? 0);
         $filtreQualite = trim($_GET['qualite'] ?? '');
         $recherche = trim($_GET['search'] ?? '');
@@ -276,11 +276,24 @@ switch ($action) {
         $recoltes = $recolteController->getAllRecoltes($filtreSaison, $filtreQualite, $recherche);
         $agriculteurs = $recolteController->getAgriculteurs();
         $statsRecoltes = $recolteController->getStatistiques();
+        if ($onglet === 'stats') {
+            $graphiques = [
+                'saisons'  => $recolteController->getProductionParSaison(),
+                'qualites' => $recolteController->getRepartitionQualite(),
+                'produits' => $recolteController->getRendementParProduit(),
+                'mensuel'  => $recolteController->getProductionMensuelle(),
+            ];
+        }
         $pageTitle = 'Récoltes & Rendements';
         $currentPage = 'recoltes';
         $contentView = __DIR__ . '/views/back/recoltes.php';
         require __DIR__ . '/views/layout_admin.php';
         break;
+
+    case 'admin_recoltes_export':
+        AuthController::requireRole('admin');
+        $recolteController->exporterCsv((int) ($_GET['saison'] ?? 0), trim($_GET['qualite'] ?? ''), trim($_GET['search'] ?? ''));
+        exit;
 
     case 'admin_saison_create':
     case 'admin_saison_update':

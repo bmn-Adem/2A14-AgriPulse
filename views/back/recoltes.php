@@ -62,10 +62,14 @@ $badgeQualite = ['premium' => 'bg-warning text-dark', 'standard' => 'bg-success'
         <ul class="nav nav-pills">
             <li class="nav-item"><a class="nav-link <?= $onglet === 'recoltes' ? 'active' : '' ?>" href="index.php?action=admin_recoltes"><i class="bi bi-basket me-1"></i>Récoltes</a></li>
             <li class="nav-item"><a class="nav-link <?= $onglet === 'saisons' ? 'active' : '' ?>" href="index.php?action=admin_recoltes&onglet=saisons"><i class="bi bi-calendar-range me-1"></i>Saisons agricoles</a></li>
+            <li class="nav-item"><a class="nav-link <?= $onglet === 'stats' ? 'active' : '' ?>" href="index.php?action=admin_recoltes&onglet=stats"><i class="bi bi-bar-chart-line me-1"></i>Statistiques</a></li>
         </ul>
         <?php if ($onglet === 'recoltes'): ?>
-            <button class="btn btn-agri" data-bs-toggle="modal" data-bs-target="#modal-admin_recolte_create-0"><i class="bi bi-plus-lg me-1"></i>Nouvelle récolte</button>
-        <?php else: ?>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-success" href="index.php?<?= $e(http_build_query(['action' => 'admin_recoltes_export', 'saison' => $filtreSaison, 'qualite' => $filtreQualite, 'search' => $recherche])) ?>"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Exporter (Excel)</a>
+                <button class="btn btn-agri" data-bs-toggle="modal" data-bs-target="#modal-admin_recolte_create-0"><i class="bi bi-plus-lg me-1"></i>Nouvelle récolte</button>
+            </div>
+        <?php elseif ($onglet === 'saisons'): ?>
             <button class="btn btn-agri" data-bs-toggle="modal" data-bs-target="#modal-admin_saison_create-0"><i class="bi bi-plus-lg me-1"></i>Nouvelle saison</button>
         <?php endif; ?>
     </div>
@@ -142,7 +146,7 @@ $badgeQualite = ['premium' => 'bg-warning text-dark', 'standard' => 'bg-success'
         </div>
     </div>
 
-<?php else: ?>
+<?php elseif ($onglet === 'saisons'): ?>
     <!-- ===================== ONGLET SAISONS ===================== -->
     <div class="row g-3 mb-4">
         <?php if (empty($saisons)): ?>
@@ -186,6 +190,36 @@ $badgeQualite = ['premium' => 'bg-warning text-dark', 'standard' => 'bg-success'
             </div>
         <?php endforeach; ?>
     </div>
+<?php else: ?>
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="card card-agri p-3 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-bullseye me-2 text-success"></i>Production réelle et objectif par saison (t)</h2>
+                <div style="position: relative; height: 300px;"><canvas id="graphe-saisons"></canvas></div>
+            </div>
+        </div>
+        <div class="col-xl-5">
+            <div class="card card-agri p-3 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-award me-2 text-warning"></i>Répartition par qualité (t)</h2>
+                <div style="position: relative; height: 300px;"><canvas id="graphe-qualites"></canvas></div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card card-agri p-3 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Production des 12 derniers mois (t)</h2>
+                <div style="position: relative; height: 300px;"><canvas id="graphe-mensuel"></canvas></div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card card-agri p-3 h-100">
+                <h2 class="h6 fw-bold mb-3"><i class="bi bi-trophy me-2 text-success"></i>Rendement moyen par produit (t/ha)</h2>
+                <div style="position: relative; height: 300px;"><canvas id="graphe-produits"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <script>window.AP_GRAPHIQUES = <?= json_encode($graphiques, JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="public/assets/js/recoltes-stats.js"></script>
 <?php endif; ?>
 </div>
 
@@ -266,3 +300,4 @@ foreach ($formsRecolte as $f) {
 ?>
 <script>window.AP_OPEN_MODAL = <?= json_encode($openModal) ?>;</script>
 <script src="public/assets/js/recoltes.js"></script>
+
