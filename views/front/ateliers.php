@@ -74,6 +74,10 @@ $couleurs = ['proposee' => 'warning text-dark', 'confirmee' => 'success', 'annul
                                 <div class="fw-semibold"><?= $e($session->getAtelierTitre()) ?> <span class="badge <?= $session->getJoursAvant() !== null && $session->getJoursAvant() <= 7 ? 'bg-warning text-dark' : 'bg-success-subtle text-success' ?> ms-1"><i class="bi bi-hourglass-split me-1"></i><?= $session->getCompteARebours() ?></span></div>
                                 <div class="small text-muted"><i class="bi bi-clock me-1"></i><?= $session->getHeureDebut() ?> – <?= $session->getHeureFin() ?> · <i class="bi bi-geo-alt me-1"></i><?= $e($session->getLieu()) ?></div>
                                 <div class="small text-muted"><i class="bi bi-person me-1"></i><?= $e($session->getAnimateurNom()) ?> · <?= $session->getPlaces() ?> places</div>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <a href="index.php?action=session_ics&id=<?= $session->getId() ?>" class="btn btn-sm btn-outline-success"><i class="bi bi-calendar-plus me-1"></i>Agenda</a>
+                                    <a href="index.php?action=session_billet&id=<?= $session->getId() ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"><i class="bi bi-qr-code me-1"></i>Billet QR</a>
+                                </div>
                             </div>
                         </div>
                     <?php endforeach; ?>

@@ -724,6 +724,29 @@ switch ($action) {
         require __DIR__ . '/views/front/ateliers.php';
         break;
 
+    case 'session_ics':
+        $session = $atelierController->sessionPublique((int) ($_GET['id'] ?? 0));
+        if ($session === null) {
+            http_response_code(404);
+            die('<h1>404 — Session introuvable ou non confirmée.</h1><a href="index.php?action=ateliers">Retour</a>');
+        }
+        header('Content-Type: text/calendar; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="atelier-' . $session->getId() . '.ics"');
+        echo $atelierController->genererIcsSession($session);
+        exit;
+
+    case 'session_billet':
+        $session = $atelierController->sessionPublique((int) ($_GET['id'] ?? 0));
+        if ($session === null) {
+            http_response_code(404);
+            die('<h1>404 — Session introuvable ou non confirmée.</h1><a href="index.php?action=ateliers">Retour</a>');
+        }
+        $numeroBillet = $atelierController->numeroBillet($session);
+        $schema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $lienBillet = $schema . '://' . $_SERVER['HTTP_HOST'] . strtok($_SERVER['REQUEST_URI'], '?') . '?action=session_billet&id=' . $session->getId();
+        require __DIR__ . '/views/front/session_billet.php';
+        break;
+
     case 'session_form':
         AuthController::requireRole('agriculteur');
         $animateurId = (int) $_SESSION['user_id'];

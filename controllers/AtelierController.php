@@ -150,6 +150,56 @@ class AtelierController
         return $ligne ? SessionAtelierModel::hydrate($ligne) : null;
     }
 
+    public function sessionPublique(int $id): ?SessionAtelierModel
+    {
+        $session = $this->session($id);
+        return ($session !== null && $session->getStatut() === 'confirmee') ? $session : null;
+    }
+
+    public function genererIcsSession(SessionAtelierModel $session): string
+    {
+        $echapper = static fn(string $texte): string => str_replace(["\\", ';', ',', "\n"], ["\\\\", '\\;', '\\,', '\\n'], $texte);
+        $jour = str_replace('-', '', $session->getDateSession());
+        $debut = $jour . 'T' . str_replace(':', '', $session->getHeureDebut()) . '00';
+        $fin = $jour . 'T' . str_replace(':', '', $session->getHeureFin()) . '00';
+        $lignes = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//AgriPulse//Ateliers ecologiques//FR',
+            'CALSCALE:GREGORIAN',
+            'BEGIN:VTIMEZONE',
+            'TZID:Africa/Tunis',
+            'BEGIN:STANDARD',
+            'DTSTART:19700101T000000',
+            'TZOFFSETFROM:+0100',
+            'TZOFFSETTO:+0100',
+            'TZNAME:CET',
+            'END:STANDARD',
+            'END:VTIMEZONE',
+            'BEGIN:VEVENT',
+            'UID:session-atelier-' . $session->getId() . '@agripulse',
+            'DTSTAMP:' . gmdate('Ymd\THis\Z'),
+            'DTSTART;TZID=Africa/Tunis:' . $debut,
+            'DTEND;TZID=Africa/Tunis:' . $fin,
+            'SUMMARY:' . $echapper('Atelier AgriPulse : ' . $session->getAtelierTitre()),
+            'LOCATION:' . $echapper($session->getLieu()),
+            'DESCRIPTION:' . $echapper('Animé par ' . $session->getAnimateurNom() . ' · ' . $session->getPlaces() . ' places · Billet n° ' . $this->numeroBillet($session)),
+            'BEGIN:VALARM',
+            'TRIGGER:-P1D',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:' . $echapper('Demain : ' . $session->getAtelierTitre()),
+            'END:VALARM',
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ];
+        return implode("\r\n", $lignes) . "\r\n";
+    }
+
+    public function numeroBillet(SessionAtelierModel $session): string
+    {
+        return sprintf('AP-ATL-%s-%04d', str_replace('-', '', $session->getDateSession()), $session->getId());
+    }
+
     public function animateurs(): array
     {
         return $this->pdo->query(
@@ -290,7 +340,7 @@ class AtelierController
             'actif'        => isset($post['actif']) ? 1 : 0,
         ];
     }
-    
+   
     private function controlerSession(array $post, int $animateurId, int $idExclu): array
     {
         $erreurs = [];
