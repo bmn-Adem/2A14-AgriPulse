@@ -342,6 +342,13 @@ switch ($action) {
         require __DIR__ . '/views/front/plantations.php';
         break;
 
+    case 'plantations_ics':
+        AuthController::requireRole('agriculteur');
+        header('Content-Type: text/calendar; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="agripulse-recoltes.ics"');
+        echo $plantationController->genererCalendrierIcs((int) $_SESSION['user_id']);
+        exit;
+
     case 'plantation_form':
         AuthController::requireRole('agriculteur');
         $agriId = (int) $_SESSION['user_id'];
@@ -384,6 +391,11 @@ switch ($action) {
         $plantations = $plantationController->listerPlantations($filtres);
         $compteurs = $plantationController->compterParStatut();
         $varietes = $plantationController->listerVarietes();
+        $graphiques = [
+            'familles' => $plantationController->superficieParFamille(),
+            'mois'     => $plantationController->recoltesPrevuesParMois(),
+            'libelles' => VarieteCultureModel::FAMILLES,
+        ];
         $pageTitle = 'Cultures & Plantations';
         $currentPage = 'plantations';
         $contentView = __DIR__ . '/views/back/plantations.php';
