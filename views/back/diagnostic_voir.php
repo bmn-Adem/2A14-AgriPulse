@@ -31,6 +31,12 @@ $message = fn($champ) => $e($erreurs[$champ] ?? '');
                 </div>
                 <?php require __DIR__ . '/../partials/diagnostic_mesures.php'; ?>
                 <a href="index.php?action=admin_diagnostic_form&id=<?= $d->getId() ?>" class="btn btn-outline-primary btn-sm w-100 mt-3"><i class="bi bi-pencil me-1"></i>Modifier les mesures / valider</a>
+                <a href="index.php?action=diagnostic_rapport&id=<?= $d->getId() ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm w-100 mt-2"><i class="bi bi-file-earmark-pdf me-1"></i>Rapport PDF</a>
+            </div>
+            <div class="card card-agri p-4 mt-4">
+                <h2 class="h6 fw-bold mb-1"><i class="bi bi-bullseye me-2 text-success"></i>Profil du sol</h2>
+                <p class="small text-muted mb-2">100 = valeur dans la zone optimale.</p>
+                <div style="position: relative; height: 280px;"><canvas class="radar-sol" data-indices="<?= $e(json_encode($d->getIndicesRadar())) ?>"></canvas></div>
             </div>
         </div>
 
@@ -116,3 +122,5 @@ $message = fn($champ) => $e($erreurs[$champ] ?? '');
     </div>
 </div>
 <script src="public/assets/js/diagnostics.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="public/assets/js/diagnostic-radar.js"></script>

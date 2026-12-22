@@ -233,6 +233,26 @@ class DiagnosticModel
         return 'Faible';
     }
 
+    public function getIndicesRadar(): array
+    {
+        $indiceIntervalle = static function (float $valeur, float $min, float $max, float $penalite): int {
+            if ($valeur >= $min && $valeur <= $max) {
+                return 100;
+            }
+            $ecart = $valeur < $min ? $min - $valeur : $valeur - $max;
+            return (int) max(0, round(100 - $ecart * $penalite));
+        };
+        $indiceSeuil = static fn(int $valeur, int $seuil): int => (int) min(100, round(($valeur / $seuil) ** 2 * 100));
+
+        return [
+            'pH'            => $indiceIntervalle($this->ph, 6.0, 7.5, 60),
+            'Humidité'      => $indiceIntervalle($this->humidite, 20.0, 80.0, 5),
+            'Azote (N)'     => $indiceSeuil($this->azote, 20),
+            'Phosphore (P)' => $indiceSeuil($this->phosphore, 15),
+            'Potassium (K)' => $indiceSeuil($this->potassium, 100),
+        ];
+    }
+
     public function getCarences(): array
     {
         $carences = [];
