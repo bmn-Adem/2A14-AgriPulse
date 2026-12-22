@@ -617,6 +617,21 @@ switch ($action) {
         require __DIR__ . '/views/front/diagnostic_form.php';
         break;
 
+    case 'diagnostic_rapport':
+        if (!AuthController::isAuthenticated()) {
+            header('Location: index.php?action=login');
+            exit;
+        }
+        $diagnostic = $diagnosticController->trouverDiagnostic((int) ($_GET['id'] ?? 0));
+        $estAdmin = (($_SESSION['role'] ?? '') === 'admin');
+        if ($diagnostic === null || (!$estAdmin && $diagnostic->getUserId() !== (int) $_SESSION['user_id'])) {
+            http_response_code(403);
+            die('<h1>403 — Ce rapport ne vous est pas accessible.</h1><a href="index.php?action=diagnostics">Retour</a>');
+        }
+        $numeroRapport = sprintf('AP-DIAG-%s-%04d', str_replace('-', '', $diagnostic->getDateAnalyse()), $diagnostic->getId());
+        require __DIR__ . '/views/front/diagnostic_rapport.php';
+        break;
+
     case 'diagnostic_supprimer':
         AuthController::requireRole('agriculteur');
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && AuthController::verifyCsrf($_POST['csrf_token'] ?? null)) {

@@ -76,6 +76,10 @@ $e = fn($texte) => htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
                                     <?php endforeach; ?>
                                 </div>
 
+                                <div class="mt-3">
+                                    <a href="index.php?action=diagnostic_rapport&id=<?= $d->getId() ?>" target="_blank" rel="noopener" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-pdf me-1"></i>Rapport PDF</a>
+                                </div>
+
                                 <?php if (!$d->estValide()): ?>
                                     <div class="d-flex gap-2 mt-3">
                                         <a href="index.php?action=diagnostic_form&id=<?= $d->getId() ?>" class="btn btn-sm btn-outline-success"><i class="bi bi-pencil me-1"></i>Modifier</a>
