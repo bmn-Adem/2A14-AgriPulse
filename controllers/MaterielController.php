@@ -177,6 +177,25 @@ class MaterielController
         $ligne = $requete->fetch();
         return $ligne ? ReservationModel::fromArray($ligne) : null;
     }
+     public function periodesReservees(int $reservationExclue = 0): array
+    {
+        $requete = $this->pdo->prepare(
+            "SELECT materiel_id, date_debut, date_fin FROM reservations
+             WHERE statut <> 'annulee' AND date_fin >= CURDATE() AND id <> :id
+             ORDER BY date_debut"
+        );
+        $requete->execute(['id' => $reservationExclue]);
+        $periodes = [];
+        foreach ($requete->fetchAll() as $ligne) {
+            $periodes[(int) $ligne['materiel_id']][] = [$ligne['date_debut'], $ligne['date_fin']];
+        }
+        return $periodes;
+    }
+
+    public function numeroFacture(ReservationModel $reservation): string
+    {
+        return sprintf('FAC-%s-%05d', date('Y', strtotime($reservation->getDateDebut())), $reservation->getId());
+    }
 
     public function listerAgriculteurs(): array
     {
