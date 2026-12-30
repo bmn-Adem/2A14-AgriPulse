@@ -141,6 +141,9 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
                                         <?php endif; ?>
                                     </td>
                                     <td class="text-end text-nowrap">
+                                        <?php if ($reservation->getStatut() === 'confirmee'): ?>
+                                            <a href="index.php?action=reservation_facture&id=<?= $reservation->getId() ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success" title="Facture PDF"><i class="bi bi-receipt"></i></a>
+                                        <?php endif; ?>
                                         <a href="index.php?action=admin_reservations&edit=<?= $reservation->getId() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                                         <form method="POST" action="index.php?action=admin_reservation_supprimer" class="d-inline" onsubmit="return confirm('Supprimer cette réservation ?')">
                                             <input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">

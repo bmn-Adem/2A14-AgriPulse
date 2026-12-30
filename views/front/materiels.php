@@ -104,6 +104,8 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
                                                     <input type="hidden" name="id" value="<?= $reservation->getId() ?>">
                                                     <button class="btn btn-sm btn-outline-danger">Annuler</button>
                                                 </form>
+                                            <?php elseif ($reservation->getStatut() === 'confirmee'): ?>
+                                                <a href="index.php?action=reservation_facture&id=<?= $reservation->getId() ?>" target="_blank" rel="noopener" class="btn btn-sm btn-success"><i class="bi bi-receipt me-1"></i>Facture</a>
                                             <?php else: ?>
                                                 <span class="small text-muted">—</span>
                                             <?php endif; ?>
@@ -127,4 +129,3 @@ $couleurs = ['en_attente' => 'warning text-dark', 'confirmee' => 'success', 'ann
 require __DIR__ . '/../includes/footer.php';
 require __DIR__ . '/../includes/scripts.php';
 ?>
-

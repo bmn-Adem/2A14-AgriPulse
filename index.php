@@ -501,7 +501,29 @@ switch ($action) {
         }
         $materiels = $materielController->listerMateriels();
         $materielChoisi = (int) ($_POST['materiel_id'] ?? ($reservation ? $reservation->getMaterielId() : ($_GET['materiel'] ?? 0)));
+        $periodesReservees = $materielController->periodesReservees($reservation ? (int) $reservation->getId() : 0);
         require __DIR__ . '/views/front/reservation_form.php';
+        break;
+
+    case 'reservation_facture':
+        if (!AuthController::isAuthenticated()) {
+            header('Location: index.php?action=login');
+            exit;
+        }
+        $reservation = $materielController->getReservation((int) ($_GET['id'] ?? 0));
+        $estAdmin = (($_SESSION['role'] ?? '') === 'admin');
+        if ($reservation === null || (!$estAdmin && $reservation->getUserId() !== (int) $_SESSION['user_id'])) {
+            http_response_code(403);
+            die('<h1>403 — Cette facture ne vous est pas accessible.</h1><a href="index.php?action=materiels">Retour</a>');
+        }
+        if ($reservation->getStatut() !== 'confirmee') {
+            $_SESSION['flash_error'] = 'La facture est disponible uniquement pour une réservation confirmée.';
+            header('Location: ' . ($estAdmin ? 'index.php?action=admin_reservations' : 'index.php?action=materiels#mes-reservations'));
+            exit;
+        }
+        $materielFacture = $materielController->getMateriel($reservation->getMaterielId());
+        $numeroFacture = $materielController->numeroFacture($reservation);
+        require __DIR__ . '/views/front/reservation_facture.php';
         break;
 
     case 'reservation_annuler':
