@@ -34,5 +34,6 @@
         items.forEach(function (el) { observer.observe(el); });
     })();
 </script>
+<?php require __DIR__ . '/traduction.php'; ?>
 </body>
 </html>
